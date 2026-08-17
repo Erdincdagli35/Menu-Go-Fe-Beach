@@ -18,20 +18,21 @@ export class LoginPageComponent implements OnInit {
   ngOnInit(): void {}
 
   login() {
-    if (this.username === 'zakkum' && this.password === '2025') {
+    if (
+      (this.username === 'zakkum' && this.password === '2025') ||
+      (this.username === 'garson' && this.password === '2025')
+    ) {
       console.log("Login success");
-
-      // ✅ login state sakla
+  
       localStorage.setItem('isAdmin', 'true');
-
-      // ❌ reload kaldırıldı
+  
       this.router.navigate(['admin/product-control']);
-
+  
       this.loginError = false;
     } else {
       this.loginError = true;
     }
-  }
+}
 
   cancel() {
     this.showAdminLogin = false;
