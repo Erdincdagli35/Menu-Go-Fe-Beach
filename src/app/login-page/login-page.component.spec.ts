@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 
@@ -10,7 +11,7 @@ describe('LoginPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [FormsModule, HttpClientTestingModule],
       declarations: [LoginPageComponent],
       providers: [
         { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) }
