@@ -39,46 +39,39 @@ export class AdminProductControlComponent {
         this.isLoading = false;
       }
     });
-    
   }
 
   // ➕ CREATE
   addItem(): void {
-    this.router.navigate(['menu/create']).then(() => {
-        window.location.reload();
-      });
+    this.router.navigate(['menu/create']);
   }
 
   goToMenu(): void {
-    this.router.navigate(['menu/beach']).then(() => {
-        window.location.reload();
-      });
+    this.router.navigate(['menu/beach']);
   }
 
   // ✏️ EDIT
   editItem(id: number) {
-  console.log("go to update before : id : " + id);
-
-  this.router.navigate(['menu/edit', id]);
-
-  console.log("go to update after");
-}
+    console.log("go to update before : id : " + id);
+    this.router.navigate(['menu/edit', id]);
+    console.log("go to update after");
+  }
 
   // ❌ DELETE
   deleteItem(id: number): void {
-  const confirmDelete = confirm('Silmek istediğine emin misin?');
+    const confirmDelete = confirm('Silmek istediğine emin misin?');
 
-  if (confirmDelete) {
-    this.menuService.delete(id).subscribe({
-      next: () => {
-        // API başarılıysa UI'dan da sil
-        this.items = this.items.filter(i => i.id !== id);
-      },
-      error: (err) => {
-        console.error('Silme hatası:', err);
-        alert('Silme işlemi başarısız!');
-      }
-    });
-  }
+    if (confirmDelete) {
+      this.menuService.delete(id).subscribe({
+        next: () => {
+          // API başarılıysa UI'dan da sil
+          this.items = this.items.filter(i => i.id !== id);
+        },
+        error: (err) => {
+          console.error('Silme hatası:', err);
+          alert('Silme işlemi başarısız!');
+        }
+      });
+    }
   }
 }
