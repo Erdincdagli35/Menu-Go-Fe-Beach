@@ -57,7 +57,7 @@ describe('MenuCreateComponent', () => {
 
     expect(menuService.create).toHaveBeenCalledWith({
       price: 232,
-      beachCategory: 'Burgers',
+      beachCategory: BeachCategory.Burgers,
       translations: [
         { lang: 'TR', name: 'Burger', description: 'Türkçe açıklama' },
         { lang: 'EN', name: 'Burger', description: 'English description' }
