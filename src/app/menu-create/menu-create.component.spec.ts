@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 
 import { MenuCreateComponent } from './menu-create.component';
 import { MenuService } from '../service/menu-service';
+import { BeachCategory } from '../model/beach-category';
 
 describe('MenuCreateComponent', () => {
   let component: MenuCreateComponent;
@@ -44,7 +45,7 @@ describe('MenuCreateComponent', () => {
   it('submits price, category and TR/EN translations, then navigates to admin', () => {
     component.form.setValue({
       price: 232,
-      beachCategory: 'Burgers',
+      beachCategory: BeachCategory.Burgers,
       translations: [
         { lang: 'TR', name: 'Burger', description: 'Türkçe açıklama' },
         { lang: 'EN', name: 'Burger', description: 'English description' }
