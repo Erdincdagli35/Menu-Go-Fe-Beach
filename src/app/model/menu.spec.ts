@@ -1,7 +1,17 @@
-import { Menu } from './menu';
+import type { MenuItem } from './menu';
+import { Category } from './category';
 
-describe('Menu', () => {
-  it('should create an instance', () => {
-    expect(new Menu()).toBeTruthy();
+describe('MenuItem', () => {
+  it('supports a typed restaurant menu item', () => {
+    const item: MenuItem = {
+      id: 1,
+      name: 'Salad',
+      description: 'Fresh salad',
+      price: 120,
+      category: Category.Salads
+    };
+
+    expect(item.name).toBe('Salad');
+    expect(item.category).toBe(Category.Salads);
   });
 });
