@@ -90,12 +90,6 @@
     <textarea *ngIf="cart.lines.length > 0" class="order-note" [(ngModel)]="note" [maxlength]="maxNoteLength"
               [placeholder]="en ? 'Note (optional)' : 'Not (isteğe bağlı)'"></textarea>
 
-    <div *ngIf="!tableCode" class="alert alert-error table-missing">
-      {{ en ? 'Table not detected. Please scan the QR code on your table again to order.'
-            : 'Masa bilgisi bulunamadı. Sipariş vermek için masanızdaki QR kodu tekrar okutun.' }}
-    </div>
-    <div *ngIf="tableCode" class="table-info">{{ en ? 'Table' : 'Masa' }}: {{ tableCode }}</div>
-
     <button class="submit-order" (click)="submitOrder()" [disabled]="!canSubmit">
       {{ isSubmitting ? (en ? 'Sending...' : 'Gönderiliyor...') : (en ? 'Place order' : 'Sipariş ver') }}
     </button>
