@@ -1,109 +1,126 @@
-<div class="menu-container">
-
-  <div class="admin-panel">
-    <button (click)="navigateToAdminPanel()">Yönetici Paneli</button>
-  </div>
-  
-  <div class="language-switcher">
-    <button (click)="changeLanguage('TR')" [class.active]="currentLang === 'TR'">🇹🇷 Türkçe</button>
-    <button (click)="changeLanguage('EN')" [class.active]="currentLang === 'EN'">🇬🇧 English</button>
-  </div>
-  
-  <!-- <h1 class="menu-title">Teras Otel</h1>
-   Logo --> 
-  <div class="logo-wrapper">
-    <img src="assets/logo.jpg" alt="Teras Otel Zakkum Logo" />
-  </div> 
-
-  <h1 class="menu-title">Plaj Menüsü</h1>
-
-  <div *ngIf="isLoading" class="alert">Yükleniyor...</div>
-  <div *ngIf="hasError" class="alert alert-error">Menü verisi alınamadı.</div>
-
-  <div *ngIf="!isLoading && !hasError">
-    <nav class="category-nav">
-      <button 
-        *ngFor="let cat of categories" 
-        (click)="selectCategory(cat)"Q
-        [class.active]="cat === selectedCategory"
-      >
-        {{ getCategoryLabel(cat) }}
-      </button>
-    </nav>
-
-    <div class="table-wrapper" *ngIf="selectedCategory">
-      <table>
-        <tbody>
-          <tr *ngFor="let item of getItemsByCategory(selectedCategory)">
-            <td class="item-name">
-              {{ item.name }}
-              <div class="item-description">{{ item.description }}</div> <!-- ✅ description buraya alındı -->
-            </td>
-            <td class="item-price">
-              {{ item.price !== null ? (item.price | number:'1.0-0') + ' ₺' : '' }}
-            </td>
-            <td class="item-cart" *ngIf="item.price !== null">
-              <button class="cart-add" (click)="addToCart(item)" [attr.aria-label]="(en ? 'Add ' : 'Ekle: ') + item.name">+</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div *ngIf="getItemsByCategory(selectedCategory).length === 0" class="no-items">
-        Bu kategoride ürün bulunmamaktadır.
+<header class="app-header">
+  <div class="app-header__inner">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" />
+      <div class="brand__text">
+        <span class="brand__name">Zakkum</span>
+        <span class="brand__sub">Teras Otel</span>
       </div>
     </div>
+    <div class="segmented" role="group" [attr.aria-label]="en ? 'Language' : 'Dil'">
+      <button type="button" (click)="changeLanguage('TR')" [attr.aria-pressed]="currentLang === 'TR'" lang="tr">TR</button>
+      <button type="button" (click)="changeLanguage('EN')" [attr.aria-pressed]="currentLang === 'EN'" lang="en">EN</button>
+    </div>
+    <button type="button" class="ui-btn ui-btn--secondary admin-link" (click)="navigateToAdminPanel()">
+      {{ en ? 'Admin' : 'Yönetici Paneli' }}
+    </button>
+  </div>
+</header>
+
+<main class="page menu-page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{ en ? 'Beach Menu' : 'Plaj Menüsü' }}</h1>
+      <p class="page-lead">Restaurant · Plaj</p>
+    </div>
   </div>
 
-  <section class="cart" *ngIf="!isLoading && !hasError" aria-label="Cart">
-    <h2>{{ en ? 'Your order' : 'Siparişiniz' }}</h2>
+  <div *ngIf="isLoading" class="alert alert--loading" role="status">
+    <span class="spinner" aria-hidden="true"></span>{{ en ? 'Loading menu…' : 'Menü yükleniyor…' }}
+  </div>
+  <div *ngIf="hasError" class="alert alert-error" role="alert">
+    {{ en ? 'The menu could not be loaded.' : 'Menü verisi alınamadı.' }}
+    <button type="button" class="ui-btn ui-btn--secondary" (click)="fetchMenu()">{{ en ? 'Try again' : 'Tekrar dene' }}</button>
+  </div>
 
-    <div *ngIf="placedOrder" class="alert order-success">
-      {{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) —
-      {{ placedOrder.totalAmount | number:'1.0-2' }} ₺
-    </div>
-    <div *ngIf="orderError" class="alert alert-error order-error">{{ orderError }}</div>
+  <div class="menu-layout" *ngIf="!isLoading && !hasError">
+    <section class="menu-main" [attr.aria-label]="en ? 'Menu' : 'Menü'">
+      <nav class="category-nav" [attr.aria-label]="en ? 'Categories' : 'Kategoriler'">
+        <button
+          type="button"
+          *ngFor="let cat of categories"
+          (click)="selectCategory(cat)"
+          [class.active]="cat === selectedCategory"
+          [attr.aria-pressed]="cat === selectedCategory"
+        >
+          {{ getCategoryLabel(cat) }}
+        </button>
+      </nav>
 
-    <div *ngIf="cart.lines.length === 0" class="no-items cart-empty">
-      {{ en ? 'Your cart is empty.' : 'Sepetiniz boş.' }}
-    </div>
+      <ul class="product-grid" *ngIf="selectedCategory">
+        <li class="product-card" *ngFor="let item of getItemsByCategory(selectedCategory)">
+          <div class="product-card__text">
+            <h2 class="item-name">{{ item.name }}</h2>
+            <p class="item-description" *ngIf="item.description">{{ item.description }}</p>
+          </div>
+          <div class="product-card__foot">
+            <span class="price item-price">{{ item.price !== null ? (item.price | number:'1.0-0') + ' ₺' : '' }}</span>
+            <button type="button" class="ui-btn cart-add" *ngIf="item.price !== null" (click)="addToCart(item)" [attr.aria-label]="(en ? 'Add ' : 'Ekle: ') + item.name">
+              <span aria-hidden="true">+</span><span class="cart-add__label">{{ en ? 'Add' : 'Ekle' }}</span>
+            </button>
+          </div>
+        </li>
+      </ul>
 
-    <table *ngIf="cart.lines.length > 0" class="cart-table">
-      <tbody>
-        <tr *ngFor="let line of cart.lines">
-          <td class="item-name">{{ line.name }}</td>
-          <td class="cart-qty">
-            <button (click)="cart.decrement(line.productId)" aria-label="-">−</button>
-            <span class="qty">{{ line.quantity }}</span>
-            <button (click)="cart.setQuantity(line.productId, line.quantity + 1)" [disabled]="line.quantity >= maxQuantity" aria-label="+">+</button>
-          </td>
-          <td class="item-price">{{ cart.lineTotal(line) | number:'1.0-2' }} ₺</td>
-          <td><button (click)="cart.remove(line.productId)" [attr.aria-label]="en ? 'Remove' : 'Kaldır'">✕</button></td>
-        </tr>
-      </tbody>
-    </table>
+      <div *ngIf="selectedCategory && getItemsByCategory(selectedCategory).length === 0" class="no-items">
+        {{ en ? 'There are no products in this category.' : 'Bu kategoride ürün bulunmamaktadır.' }}
+      </div>
+    </section>
 
-    <div *ngIf="cart.lines.length > 0" class="cart-total">
-      {{ en ? 'Total' : 'Toplam' }}: {{ cart.total | number:'1.0-2' }} ₺
-    </div>
+    <aside class="cart card" id="cart" aria-label="Cart">
+      <h2 class="cart__title">{{ en ? 'Your order' : 'Siparişiniz' }}</h2>
 
-    <textarea *ngIf="cart.lines.length > 0" class="order-note" [(ngModel)]="note" [maxlength]="maxNoteLength"
-              [placeholder]="en ? 'Note (optional)' : 'Not (isteğe bağlı)'"></textarea>
+      <div *ngIf="placedOrder" class="alert order-success" role="status">
+        <span>{{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) —
+        {{ placedOrder.totalAmount | number:'1.0-2' }} ₺</span>
+      </div>
+      <div *ngIf="orderError" class="alert alert-error order-error" role="alert">{{ orderError }}</div>
 
-    <button class="submit-order" (click)="submitOrder()" [disabled]="!canSubmit">
-      {{ isSubmitting ? (en ? 'Sending...' : 'Gönderiliyor...') : (en ? 'Place order' : 'Sipariş ver') }}
-    </button>
-  </section>
+      <div *ngIf="cart.lines.length === 0" class="no-items cart-empty">
+        {{ en ? 'Your cart is empty.' : 'Sepetiniz boş.' }}
+      </div>
 
-    <footer class="footer">
-  <span>
-    © 2025 Developed by 
-    <a href="https://ed-software-solution.com/" 
-       target="_blank" 
-       rel="noopener noreferrer"
-       class="footer-link">
-       ED Software Solution
-    </a>
-  </span>
-    </footer>
+      <ul *ngIf="cart.lines.length > 0" class="cart-lines">
+        <li *ngFor="let line of cart.lines" class="cart-line">
+          <span class="cart-line__name">{{ line.name }}</span>
+          <span class="price cart-line__price">{{ cart.lineTotal(line) | number:'1.0-2' }} ₺</span>
+          <div class="cart-qty">
+            <button type="button" (click)="cart.decrement(line.productId)" [attr.aria-label]="(en ? 'Decrease ' : 'Azalt: ') + line.name">−</button>
+            <span class="qty" aria-live="polite">{{ line.quantity }}</span>
+            <button type="button" (click)="cart.setQuantity(line.productId, line.quantity + 1)" [disabled]="line.quantity >= maxQuantity" [attr.aria-label]="(en ? 'Increase ' : 'Artır: ') + line.name">+</button>
+          </div>
+          <button type="button" class="cart-remove" (click)="cart.remove(line.productId)" [attr.aria-label]="(en ? 'Remove ' : 'Kaldır: ') + line.name">{{ en ? 'Remove' : 'Kaldır' }}</button>
+        </li>
+      </ul>
+
+      <div *ngIf="cart.lines.length > 0" class="cart-total">
+        <span>{{ en ? 'Total' : 'Toplam' }}</span>
+        <span class="price">{{ cart.total | number:'1.0-2' }} ₺</span>
+      </div>
+
+      <div class="field" *ngIf="cart.lines.length > 0">
+        <label for="order-note">{{ en ? 'Note (optional)' : 'Not (isteğe bağlı)' }}</label>
+        <textarea id="order-note" class="control order-note" [(ngModel)]="note" [maxlength]="maxNoteLength"></textarea>
+      </div>
+
+      <button type="button" class="ui-btn ui-btn--block submit-order" (click)="submitOrder()" [disabled]="!canSubmit">
+        {{ isSubmitting ? (en ? 'Sending...' : 'Gönderiliyor...') : (en ? 'Place order' : 'Sipariş ver') }}
+      </button>
+    </aside>
+  </div>
+</main>
+
+<!-- Mobile/tablet: persistent order summary that jumps to the cart -->
+<div class="cart-bar" *ngIf="!isLoading && !hasError && cart.lines.length > 0">
+  <button type="button" class="ui-btn ui-btn--block" (click)="scrollToCart()">
+    <span>{{ en ? 'View order' : 'Siparişi gör' }}</span>
+    <span class="price cart-bar__total">{{ cart.total | number:'1.0-2' }} ₺</span>
+  </button>
 </div>
+
+<footer class="footer">
+  <span>
+    © 2025 Developed by
+    <a href="https://ed-software-solution.com/" target="_blank" rel="noopener noreferrer" class="footer-link">ED Software Solution</a>
+  </span>
+</footer>

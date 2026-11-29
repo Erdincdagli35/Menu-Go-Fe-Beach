@@ -1,85 +1,66 @@
-<div class="container">
-  <h3>Ürün Güncelle</h3>
+<header class="app-header">
+  <div class="app-header__inner">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" />
+      <div class="brand__text">
+        <span class="brand__name">Zakkum</span>
+        <span class="brand__sub">Yönetici Paneli</span>
+      </div>
+    </div>
+  </div>
+</header>
 
-  <form [formGroup]="form" (ngSubmit)="submit()">
+<main class="page page--form">
+  <div class="page-head">
+    <h1 class="page-title">Ürün Güncelle</h1>
+  </div>
 
-    <!-- CATEGORY -->
-    <div class="mb-3">
-        <ul class="dropdown-menu w-100"
-            [class.show]="dropdownOpen"
-            style="display: block;"
-            *ngIf="dropdownOpen">
+  <form class="form-card card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
 
-          <li *ngFor="let c of filteredCategories">
-            <a class="dropdown-item" (click)="selectCategory(c)">
-              {{ c }}
-            </a>
-          </li>
-
-          
-        </ul>
-        
+    <div class="field dropdown">
+      <span class="field__label" id="cat-label">Kategori</span>
+      <button type="button" class="control dropdown-toggle" id="cat-toggle"
+              aria-haspopup="listbox" [attr.aria-expanded]="dropdownOpen" aria-labelledby="cat-label cat-toggle"
+              (click)="toggleDropdown()">
+        {{ form.get('beachCategory')?.value || 'Kategori Seç' }}
+      </button>
+      <ul class="dropdown-menu" role="listbox" aria-labelledby="cat-label" *ngIf="dropdownOpen">
+        <li *ngFor="let c of filteredCategories" role="presentation">
+          <button type="button" class="dropdown-item" role="option" (click)="selectCategory(c)">{{ c }}</button>
+        </li>
+      </ul>
     </div>
 
-    <label class="form-label">Kategori</label>
-
-      <div class="dropdown w-100">
-        <button 
-          class="btn btn-outline-primary w-100 dropdown-toggle"
-          type="button"
-          (click)="toggleDropdown()">
-
-          {{ form.get('beachCategory')?.value || 'Kategori Seç' }}
-        </button>
-      </div>
-
-    <!-- PRICE -->
-    <div class="mb-3">
-      <label class="form-label">Fiyat</label>
-      <input type="number" formControlName="price" class="form-control" />
-
-      <div *ngIf="price?.touched && price?.invalid" class="text-danger">
+    <div class="field">
+      <label for="price">Fiyat (₺)</label>
+      <input id="price" type="number" inputmode="decimal" formControlName="price" class="control form-control" />
+      <div *ngIf="price?.touched && price?.invalid" class="field-error text-danger" role="alert">
         Geçerli fiyat gir
       </div>
     </div>
 
-    <!-- TRANSLATIONS -->
-    <div formArrayName="translations">
+    <div formArrayName="translations" class="translations">
+      <fieldset *ngFor="let t of translations.controls; let i = index" [formGroupName]="i" class="translation">
+        <legend>{{ t.get('lang')?.value }}</legend>
 
-      <div *ngFor="let t of translations.controls; let i = index"
-           [formGroupName]="i"
-           class="mb-4 p-3 border rounded">
-
-        <h5>{{ t.get('lang')?.value }}</h5>
-
-        <!-- NAME -->
-        <div class="mb-2">
-          <label>Ad</label>
-          <input formControlName="name" class="form-control" />
-
-          <div *ngIf="t.get('name')?.touched && t.get('name')?.invalid" class="text-danger">
+        <div class="field">
+          <label [attr.for]="'name-' + i">Ad</label>
+          <input [id]="'name-' + i" formControlName="name" class="control form-control" />
+          <div *ngIf="t.get('name')?.touched && t.get('name')?.invalid" class="field-error text-danger" role="alert">
             Zorunlu alan
           </div>
         </div>
 
-        <!-- DESCRIPTION -->
-        <div class="mb-2">
-          <label>Açıklama</label>
-          <textarea formControlName="description" class="form-control"></textarea>
+        <div class="field">
+          <label [attr.for]="'desc-' + i">Açıklama</label>
+          <textarea [id]="'desc-' + i" formControlName="description" class="control form-control"></textarea>
         </div>
-
-      </div>
-
+      </fieldset>
     </div>
 
-    <!-- ACTIONS -->
-    <button type="submit" class="btn btn-primary" [disabled]="submitting">
-      Kaydet
-    </button>
-
-    <button type="button" class="btn btn-secondary ms-2" (click)="cancel()">
-      İptal
-    </button>
-
+    <div class="form-actions">
+      <button type="button" class="ui-btn ui-btn--secondary" (click)="cancel()">İptal</button>
+      <button type="submit" class="ui-btn" [disabled]="submitting">Kaydet</button>
+    </div>
   </form>
-</div>
+</main>

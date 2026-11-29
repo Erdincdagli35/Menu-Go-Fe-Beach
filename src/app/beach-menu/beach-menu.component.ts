@@ -51,6 +51,10 @@ export class BeachMenuComponent {
         && this.note.length <= MAX_NOTE_LENGTH;
     }
 
+    scrollToCart(): void {
+      document.getElementById('cart')?.scrollIntoView({ block: 'start' });
+    }
+
     addToCart(item: BeachMenuResponse): void {
       this.placedOrder = null;
       this.orderError = '';
