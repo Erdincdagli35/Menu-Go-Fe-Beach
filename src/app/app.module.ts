@@ -11,6 +11,7 @@ import { LoginPageComponent } from './login-page/login-page.component';
 import { AdminProductControlComponent } from './admin-product-control/admin-product-control.component';
 import { MenuCreateComponent } from './menu-create/menu-create.component';
 import { MenuDeleteComponent } from './menu-delete/menu-delete.component';
+import { AdminOrdersComponent } from './admin-orders/admin-orders.component';
 import { MenuEditComponent } from './menu-edit/menu-edit.component';
 
 @NgModule({
@@ -20,7 +21,8 @@ import { MenuEditComponent } from './menu-edit/menu-edit.component';
     LoginPageComponent,
     AdminProductControlComponent,
     MenuCreateComponent,
-    MenuDeleteComponent
+    MenuDeleteComponent,
+    AdminOrdersComponent
   ],
   imports: [
     BrowserModule,

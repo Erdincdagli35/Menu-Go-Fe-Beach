@@ -1,0 +1,56 @@
+<div class="menu-container">
+  <div class="logo-wrapper">
+    <img src="assets/logo.jpg" alt="Teras Otel Logo" />
+  </div>
+
+  <h1 class="menu-title">Yönetici Paneli</h1>
+  <h4 class="menu-title2">Siparişler</h4>
+
+  <div class="admin-actions">
+    <button class="menu-btn" (click)="goToProducts()">Ürün İşlemleri</button>
+    <select class="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" aria-label="Durum filtresi">
+      <option value="">Tüm durumlar</option>
+      <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+    </select>
+  </div>
+
+  <div *ngIf="isLoading" class="alert">Yükleniyor...</div>
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+    <button *ngIf="unauthorized" (click)="goToLogin()">Giriş</button>
+    <button *ngIf="!unauthorized" (click)="load()">Tekrar dene</button>
+  </div>
+  <div *ngIf="updateError" class="alert alert-error update-error">{{ updateError }}</div>
+
+  <div *ngIf="!isLoading && !errorMessage && orders.length === 0" class="no-items">Sipariş bulunmamaktadır.</div>
+
+  <div class="order-card" *ngFor="let order of orders">
+    <div class="order-head">
+      <strong>#{{ order.id }} · Masa {{ order.tableCode }}</strong>
+      <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
+    </div>
+    <div class="order-time">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>
+    <table>
+      <tbody>
+        <tr *ngFor="let item of order.items">
+          <td>{{ item.quantity }} × {{ item.productName }}</td>
+          <td class="item-price">{{ item.lineTotal | number:'1.0-2' }} ₺</td>
+        </tr>
+      </tbody>
+    </table>
+    <div *ngIf="order.note" class="order-note">Not: {{ order.note }}</div>
+    <div class="order-total">Toplam: {{ order.totalAmount | number:'1.0-2' }} ₺</div>
+    <div class="order-actions">
+      <button *ngFor="let s of allowedTransitions(order)"
+              [disabled]="updatingId !== null"
+              (click)="changeStatus(order, s)">{{ s }}</button>
+      <span *ngIf="allowedTransitions(order).length === 0" class="final">Son durum</span>
+    </div>
+  </div>
+
+  <div class="pager" *ngIf="totalPages > 1">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">‹</button>
+    <span>{{ page + 1 }} / {{ totalPages }}</span>
+    <button (click)="goToPage(page + 1)" [disabled]="page + 1 >= totalPages">›</button>
+  </div>
+</div>
