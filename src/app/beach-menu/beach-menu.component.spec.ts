@@ -47,14 +47,6 @@ describe('BeachMenuComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Coffee');
   });
 
-  it('reads and validates the table code from ?table=', () => {
-    setup({ table: 'T-12' });
-    expect(component.tableCode).toBe('T-12');
-    expect(component.parseTableCode('bad code!')).toBeNull();
-    expect(component.parseTableCode('a'.repeat(33))).toBeNull();
-    expect(component.parseTableCode('')).toBeNull();
-  });
-
   it('shows empty cart state', () => {
     setup();
     expect(fixture.nativeElement.querySelector('.cart-empty')).toBeTruthy();
@@ -72,7 +64,7 @@ describe('BeachMenuComponent', () => {
     expect(fixture.nativeElement.querySelector('.cart-total').textContent).toContain('120');
   });
 
-  it('submits the order with ids, quantities, table and language only, then clears the cart', () => {
+  it('submits the order with ids, quantities and language only, then clears the cart', () => {
     setup();
     orderService.create.and.returnValue(of({ id: 9, totalAmount: 100 } as any));
     component.addToCart(products[0]);
@@ -80,7 +72,7 @@ describe('BeachMenuComponent', () => {
     component.note = ' no sugar ';
     component.submitOrder();
     expect(orderService.create).toHaveBeenCalledOnceWith({
-      tableCode: 'T-12', lang: 'TR', note: 'no sugar', items: [{ productId: 1, quantity: 2 }]
+      lang: 'TR', note: 'no sugar', items: [{ productId: 1, quantity: 2 }]
     });
     expect(component.cart.lines.length).toBe(0);
     expect(component.placedOrder?.id).toBe(9);
@@ -110,16 +102,17 @@ describe('BeachMenuComponent', () => {
     expect(fixture.nativeElement.querySelector('.order-error').textContent).toContain('Out of stock: Tea');
   });
 
-  it('does not submit without a table code and tells the customer', () => {
+  it('submits without any table query parameter and shows no table warning', () => {
     setup({});
+    orderService.create.and.returnValue(of({ id: 3 } as any));
     component.addToCart(products[0]);
     fixture.detectChanges();
-    expect(component.tableCode).toBeNull();
-    expect(component.canSubmit).toBeFalse();
+    expect(component.canSubmit).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.table-missing')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Masa bilgisi');
+    expect(fixture.nativeElement.querySelector('.submit-order').disabled).toBeFalse();
     component.submitOrder();
-    expect(orderService.create).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('.table-missing')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('.submit-order').disabled).toBeTrue();
+    expect('tableCode' in orderService.create.calls.mostRecent().args[0]).toBeFalse();
   });
 
   it('does not submit an empty cart', () => {

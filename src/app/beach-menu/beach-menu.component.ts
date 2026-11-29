@@ -6,7 +6,7 @@ import { BeachMenuResponse } from '../model/beach-menu-response';
 import { MenuService } from '../service/menu-service';
 import { CartService } from '../service/cart-service';
 import { describeOrderError, OrderService } from '../service/order-service';
-import { MAX_NOTE_LENGTH, MAX_QUANTITY, Order, TABLE_CODE_PATTERN } from '../model/order';
+import { MAX_NOTE_LENGTH, MAX_QUANTITY, Order } from '../model/order';
 
 @Component({
   selector: 'app-beach-menu',
@@ -26,7 +26,6 @@ export class BeachMenuComponent {
     adminPassword: string = "" ;
 
     // Order flow
-    tableCode: string | null = null;
     note: string = '';
     readonly maxNoteLength = MAX_NOTE_LENGTH;
     readonly maxQuantity = MAX_QUANTITY;
@@ -40,14 +39,7 @@ export class BeachMenuComponent {
     ) {}
 
     ngOnInit(): void {
-      this.tableCode = this.parseTableCode(this.route.snapshot?.queryParamMap?.get('table'));
       this.fetchMenu();
-    }
-
-    /** Provisional QR contract: ?table=T-12. Returns null when missing or invalid. */
-    parseTableCode(raw: string | null | undefined): string | null {
-      const value = (raw ?? '').trim();
-      return TABLE_CODE_PATTERN.test(value) ? value : null;
     }
 
     get en(): boolean {
@@ -55,7 +47,7 @@ export class BeachMenuComponent {
     }
 
     get canSubmit(): boolean {
-      return !!this.tableCode && this.cart.lines.length > 0 && !this.isSubmitting
+      return this.cart.lines.length > 0 && !this.isSubmitting
         && this.note.length <= MAX_NOTE_LENGTH;
     }
 
@@ -68,12 +60,11 @@ export class BeachMenuComponent {
     }
 
     submitOrder(): void {
-      if (!this.canSubmit || !this.tableCode) { return; }
+      if (!this.canSubmit) { return; }
       this.isSubmitting = true;
       this.orderError = '';
       const note = this.note.trim();
       this.orderService.create({
-        tableCode: this.tableCode,
         lang: this.currentLang,
         ...(note ? { note } : {}),
         items: this.cart.lines.map(l => ({ productId: l.productId, quantity: l.quantity }))

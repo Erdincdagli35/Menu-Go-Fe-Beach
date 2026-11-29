@@ -17,7 +17,7 @@ describe('OrderService', () => {
   afterEach(() => httpMock.verify());
 
   it('POSTs the order without CSRF and sends only ids and quantities', () => {
-    const body = { tableCode: 'T-12', lang: 'EN', items: [{ productId: 1, quantity: 2 }] };
+    const body = { lang: 'EN', items: [{ productId: 1, quantity: 2 }] };
     service.create(body).subscribe();
     const req = httpMock.expectOne(`${api}/orders`);
     expect(req.request.method).toBe('POST');

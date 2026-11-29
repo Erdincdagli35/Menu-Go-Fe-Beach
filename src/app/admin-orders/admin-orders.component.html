@@ -26,7 +26,7 @@
 
   <div class="order-card" *ngFor="let order of orders">
     <div class="order-head">
-      <strong>#{{ order.id }} · Masa {{ order.tableCode }}</strong>
+      <strong>#{{ order.id }}<ng-container *ngIf="order.tableCode"> · Masa {{ order.tableCode }}</ng-container></strong>
       <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
     </div>
     <div class="order-time">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>

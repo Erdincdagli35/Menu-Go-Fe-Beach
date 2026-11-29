@@ -14,10 +14,8 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 export const MAX_LINES = 50;
 export const MAX_QUANTITY = 20;
 export const MAX_NOTE_LENGTH = 500;
-export const TABLE_CODE_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
 
 export interface CreateOrderRequest {
-  tableCode: string;
   lang?: string;
   note?: string;
   items: { productId: number; quantity: number }[];
@@ -34,7 +32,7 @@ export interface OrderItem {
 
 export interface Order {
   id: number;
-  tableCode: string;
+  tableCode?: string | null;
   status: OrderStatus;
   note: string | null;
   totalAmount: number;
