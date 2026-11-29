@@ -1,43 +1,25 @@
-.container {
-  max-width: 600px;
-  margin: 2rem auto;
-  padding: 1.8rem;
-  background: linear-gradient(180deg, #faf7f1, #f5f1e9);
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-}
-
-h3 {
-  text-align: center;
-  margin-bottom: 1.5rem;
-  color: #3a4a3a;
-}
-
-.form-control {
-  border-radius: 10px;
-  border: 1px solid #ddd;
-}
-
-.translation-card {
-  background: #fff;
-  padding: 1rem;
-  border-radius: 12px;
-  margin-bottom: 1rem;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, #3a4a3a, #5a705a);
-  border: none;
-  border-radius: 10px;
-}
-
-.btn-secondary {
-  border-radius: 10px;
-}
-
+:host { display: block; }
+.page--form { max-width: 720px; }
+.form-card { padding: var(--s-4); }
+.dropdown { position: relative; }
+.dropdown-toggle { text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.dropdown-toggle::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-muted); border-bottom: 2px solid var(--ink-muted); transform: rotate(45deg) translateY(-2px); }
 .dropdown-menu {
-  min-width: 200px;
-  width: auto;
-  max-width: 250px; /* 🔥 burayı ayarla */
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 15;
+  list-style: none; margin: 0; padding: var(--s-1); display: block;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-2);
+}
+.dropdown-item {
+  display: block; width: 100%; min-height: var(--tap); padding: 0 var(--s-3); text-align: left;
+  background: none; border: 0; border-radius: var(--r-sm); color: var(--ink); font: 500 1rem var(--font-body); cursor: pointer;
+}
+.dropdown-item:hover { background: var(--leaf-100); }
+.translations { display: grid; gap: var(--s-4); margin-bottom: var(--s-4); }
+.translation { margin: 0; padding: var(--s-4) var(--s-4) var(--s-1); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); min-width: 0; }
+.translation legend { float: none; width: auto; margin: 0; padding: 0 var(--s-2); font: 700 0.8125rem var(--font-body); letter-spacing: 0.08em; color: var(--leaf-700); }
+.form-actions { display: flex; flex-direction: column-reverse; gap: var(--s-3); border-top: 1px solid var(--line); padding-top: var(--s-4); }
+@media (min-width: 600px) {
+  .form-card { padding: var(--s-5); }
+  .translations { grid-template-columns: 1fr 1fr; }
+  .form-actions { flex-direction: row; justify-content: flex-end; }
 }

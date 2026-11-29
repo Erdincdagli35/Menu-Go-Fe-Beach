@@ -1,56 +1,74 @@
-<div class="menu-container">
-  <div class="logo-wrapper">
-    <img src="assets/logo.jpg" alt="Teras Otel Logo" />
+<header class="app-header">
+  <div class="app-header__inner">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" />
+      <div class="brand__text">
+        <span class="brand__name">Zakkum</span>
+        <span class="brand__sub">Yönetici Paneli</span>
+      </div>
+    </div>
+    <nav class="admin-nav" aria-label="Yönetici">
+      <button type="button" class="admin-nav__link menu-btn" (click)="goToProducts()">Ürün İşlemleri</button>
+      <button type="button" class="admin-nav__link" aria-current="page">Siparişler</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Siparişler</h1>
+      <p class="page-lead" *ngIf="!isLoading && !errorMessage">{{ totalElements }} sipariş</p>
+    </div>
+    <div class="field filter-field">
+      <label for="status-filter">Durum</label>
+      <select id="status-filter" class="control status-filter" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()">
+        <option value="">Tüm durumlar</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+    </div>
   </div>
 
-  <h1 class="menu-title">Yönetici Paneli</h1>
-  <h4 class="menu-title2">Siparişler</h4>
-
-  <div class="admin-actions">
-    <button class="menu-btn" (click)="goToProducts()">Ürün İşlemleri</button>
-    <select class="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" aria-label="Durum filtresi">
-      <option value="">Tüm durumlar</option>
-      <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
-    </select>
+  <div *ngIf="isLoading" class="alert alert--loading" role="status">
+    <span class="spinner" aria-hidden="true"></span>Yükleniyor...
   </div>
-
-  <div *ngIf="isLoading" class="alert">Yükleniyor...</div>
-  <div *ngIf="errorMessage" class="alert alert-error">
+  <div *ngIf="errorMessage" class="alert alert-error" role="alert">
     {{ errorMessage }}
-    <button *ngIf="unauthorized" (click)="goToLogin()">Giriş</button>
-    <button *ngIf="!unauthorized" (click)="load()">Tekrar dene</button>
+    <button type="button" class="ui-btn ui-btn--secondary" *ngIf="unauthorized" (click)="goToLogin()">Giriş</button>
+    <button type="button" class="ui-btn ui-btn--secondary" *ngIf="!unauthorized" (click)="load()">Tekrar dene</button>
   </div>
-  <div *ngIf="updateError" class="alert alert-error update-error">{{ updateError }}</div>
+  <div *ngIf="updateError" class="alert alert-error update-error" role="alert">{{ updateError }}</div>
 
   <div *ngIf="!isLoading && !errorMessage && orders.length === 0" class="no-items">Sipariş bulunmamaktadır.</div>
 
-  <div class="order-card" *ngFor="let order of orders">
-    <div class="order-head">
-      <strong>#{{ order.id }}<ng-container *ngIf="order.tableCode"> · Masa {{ order.tableCode }}</ng-container></strong>
-      <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
-    </div>
-    <div class="order-time">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>
-    <table>
-      <tbody>
-        <tr *ngFor="let item of order.items">
-          <td>{{ item.quantity }} × {{ item.productName }}</td>
-          <td class="item-price">{{ item.lineTotal | number:'1.0-2' }} ₺</td>
-        </tr>
-      </tbody>
-    </table>
-    <div *ngIf="order.note" class="order-note">Not: {{ order.note }}</div>
-    <div class="order-total">Toplam: {{ order.totalAmount | number:'1.0-2' }} ₺</div>
-    <div class="order-actions">
-      <button *ngFor="let s of allowedTransitions(order)"
-              [disabled]="updatingId !== null"
-              (click)="changeStatus(order, s)">{{ s }}</button>
-      <span *ngIf="allowedTransitions(order).length === 0" class="final">Son durum</span>
-    </div>
+  <div class="order-grid">
+    <article class="order-card card" *ngFor="let order of orders">
+      <div class="order-head">
+        <h2 class="order-id">#{{ order.id }}<ng-container *ngIf="order.tableCode"> · Masa {{ order.tableCode }}</ng-container></h2>
+        <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
+      </div>
+      <div class="order-time">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>
+      <ul class="order-items">
+        <li *ngFor="let item of order.items">
+          <span>{{ item.quantity }} × {{ item.productName }}</span>
+          <span class="price item-price">{{ item.lineTotal | number:'1.0-2' }} ₺</span>
+        </li>
+      </ul>
+      <div *ngIf="order.note" class="order-note">Not: {{ order.note }}</div>
+      <div class="order-total"><span>Toplam</span><span class="price">{{ order.totalAmount | number:'1.0-2' }} ₺</span></div>
+      <div class="order-actions">
+        <button type="button" *ngFor="let s of allowedTransitions(order)"
+                class="ui-btn" [class.ui-btn--danger]="s === 'CANCELLED'"
+                [disabled]="updatingId !== null"
+                (click)="changeStatus(order, s)">{{ s }}</button>
+        <span *ngIf="allowedTransitions(order).length === 0" class="final">Son durum</span>
+      </div>
+    </article>
   </div>
 
-  <div class="pager" *ngIf="totalPages > 1">
-    <button (click)="goToPage(page - 1)" [disabled]="page === 0">‹</button>
+  <nav class="pager" *ngIf="totalPages > 1" aria-label="Sayfalama">
+    <button type="button" class="ui-btn ui-btn--secondary" (click)="goToPage(page - 1)" [disabled]="page === 0" aria-label="Önceki sayfa">‹</button>
     <span>{{ page + 1 }} / {{ totalPages }}</span>
-    <button (click)="goToPage(page + 1)" [disabled]="page + 1 >= totalPages">›</button>
-  </div>
-</div>
+    <button type="button" class="ui-btn ui-btn--secondary" (click)="goToPage(page + 1)" [disabled]="page + 1 >= totalPages" aria-label="Sonraki sayfa">›</button>
+  </nav>
+</main>

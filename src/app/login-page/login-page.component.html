@@ -1,40 +1,32 @@
-<div class="admin-login-overlay" *ngIf="showAdminLogin">
-  <div class="admin-login-modal">
-
-    <h2>Yönetici Paneli</h2>
+<main class="login-screen" *ngIf="showAdminLogin">
+  <section class="login-card card" aria-labelledby="login-title">
+    <img class="login-logo" src="assets/logo.jpg" alt="Teras Otel Zakkum" width="96" height="96" />
+    <h1 id="login-title">Yönetici Paneli</h1>
     <p class="subtitle">Yetkili giriş</p>
 
-    <div class="input-group">
-      <input 
-        type="text"
-        name="username"
-        [(ngModel)]="username"
-        required
-      />
-      <label>Kullanıcı Adı</label>
-    </div>
+    <form (ngSubmit)="login()" novalidate>
+      <div class="field">
+        <label for="username">Kullanıcı Adı</label>
+        <input id="username" class="control" type="text" name="username" [(ngModel)]="username"
+               autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      </div>
 
-    <div class="input-group">
-      <input 
-        type="password"
-        name="password"
-        [(ngModel)]="password"
-        required
-      />
-      <label>Şifre</label>
-    </div>
+      <div class="field">
+        <label for="password">Şifre</label>
+        <input id="password" class="control" type="password" name="password" [(ngModel)]="password"
+               autocomplete="current-password" required />
+      </div>
 
-    <button class="login-btn" (click)="login()">
-      Giriş Yap
-    </button>
+      <p class="error field-error" *ngIf="loginError" role="alert">
+        Kullanıcı adı veya şifre hatalı
+      </p>
 
-    <button class="cancel-btn" (click)="cancel()">
-      Vazgeç
-    </button>
-
-    <p class="error" *ngIf="loginError">
-      Kullanıcı adı veya şifre hatalı
-    </p>
-
-  </div>
-</div>
+      <button type="submit" class="ui-btn ui-btn--block login-btn" [disabled]="loginLoading">
+        Giriş Yap
+      </button>
+      <button type="button" class="ui-btn ui-btn--secondary ui-btn--block cancel-btn" (click)="cancel()">
+        Vazgeç
+      </button>
+    </form>
+  </section>
+</main>

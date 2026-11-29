@@ -1,139 +1,25 @@
-/* Container */
-.container {
-  max-width: 600px;
-  margin: 2rem auto;
-  padding: 1.8rem;
-  background: linear-gradient(180deg, #faf7f1 0%, #f5f1e9 100%);
-  border-radius: 20px;
-  box-shadow:
-    0 10px 35px rgba(0, 0, 0, 0.12),
-    inset 0 0 20px rgba(0, 0, 0, 0.03);
-  animation: fadeInScale 0.35s ease;
-}
-
-/* Title */
-.container h3 {
-  text-align: center;
-  margin-bottom: 1.5rem;
-  color: #3a4a3a;
-  font-weight: 700;
-}
-
-/* Labels */
-.form-label {
-  font-size: 0.85rem;
-  color: #6e6e6e;
-  margin-bottom: 0.3rem;
-}
-
-/* Inputs */
-.form-control {
-  border-radius: 10px;
-  border: 1px solid #dcdcdc;
-  padding: 0.6rem 0.7rem;
-  font-family: 'Merriweather', serif;
-  font-size: 0.95rem;
-  transition: all 0.2s ease;
-  background: #fff;
-}
-
-/* Focus */
-.form-control:focus {
-  border-color: #3a4a3a;
-  box-shadow: 0 0 0 2px rgba(58, 74, 58, 0.15);
-}
-
-/* Dropdown button */
-.dropdown-toggle {
-  border-radius: 12px;
-  padding: 0.6rem;
-  font-weight: 500;
-  transition: all 0.25s ease;
-}
-
-/* Dropdown hover */
-.dropdown-toggle:hover {
-  background: #f0ede6;
-}
-
-/* Dropdown menu */
+:host { display: block; }
+.page--form { max-width: 720px; }
+.form-card { padding: var(--s-4); }
+.dropdown { position: relative; }
+.dropdown-toggle { text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.dropdown-toggle::after { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--ink-muted); border-bottom: 2px solid var(--ink-muted); transform: rotate(45deg) translateY(-2px); }
 .dropdown-menu {
-  min-width: 200px;
-  width: auto;
-  max-width: 250px; /* 🔥 burayı ayarla */
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 15;
+  list-style: none; margin: 0; padding: var(--s-1); display: block;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-2);
 }
-
-/* Dropdown item */
 .dropdown-item {
-  border-radius: 8px;
-  padding: 0.5rem 0.6rem;
-  transition: all 0.2s ease;
+  display: block; width: 100%; min-height: var(--tap); padding: 0 var(--s-3); text-align: left;
+  background: none; border: 0; border-radius: var(--r-sm); color: var(--ink); font: 500 1rem var(--font-body); cursor: pointer;
 }
-
-.dropdown-item:hover {
-  background: rgba(58, 74, 58, 0.1);
-}
-
-/* Translation cards */
-[formGroupName] {
-  background: #ffffff;
-  border-radius: 14px;
-  padding: 1rem;
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.05),
-    inset 0 0 10px rgba(0, 0, 0, 0.02);
-}
-
-/* Language title */
-[formGroupName] h5 {
-  margin-bottom: 0.8rem;
-  color: #3a4a3a;
-  font-weight: 600;
-}
-
-/* Error text */
-.text-danger {
-  font-size: 0.8rem;
-  margin-top: 0.2rem;
-}
-
-/* Buttons */
-.btn-primary {
-  background: linear-gradient(135deg, #3a4a3a, #5a705a);
-  border: none;
-  border-radius: 12px;
-  padding: 0.6rem 1.2rem;
-  font-weight: 600;
-  transition: all 0.25s ease;
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 15px rgba(58, 74, 58, 0.25);
-}
-
-/* Cancel button */
-.btn-secondary {
-  border-radius: 12px;
-  padding: 0.6rem 1.2rem;
-  background: #e5e5e5;
-  border: none;
-  color: #3a4a3a;
-  transition: all 0.25s ease;
-}
-
-.btn-secondary:hover {
-  background: #d6d6d6;
-}
-
-/* Animation */
-@keyframes fadeInScale {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.dropdown-item:hover { background: var(--leaf-100); }
+.translations { display: grid; gap: var(--s-4); margin-bottom: var(--s-4); }
+.translation { margin: 0; padding: var(--s-4) var(--s-4) var(--s-1); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); min-width: 0; }
+.translation legend { float: none; width: auto; margin: 0; padding: 0 var(--s-2); font: 700 0.8125rem var(--font-body); letter-spacing: 0.08em; color: var(--leaf-700); }
+.form-actions { display: flex; flex-direction: column-reverse; gap: var(--s-3); border-top: 1px solid var(--line); padding-top: var(--s-4); }
+@media (min-width: 600px) {
+  .form-card { padding: var(--s-5); }
+  .translations { grid-template-columns: 1fr 1fr; }
+  .form-actions { flex-direction: row; justify-content: flex-end; }
 }
