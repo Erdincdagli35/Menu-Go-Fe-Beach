@@ -6,6 +6,7 @@ import { LoginPageComponent } from './login-page/login-page.component';
 import { AdminProductControlComponent } from './admin-product-control/admin-product-control.component';
 import { MenuCreateComponent } from './menu-create/menu-create.component';
 import { MenuDeleteComponent } from './menu-delete/menu-delete.component';
+import { AdminOrdersComponent } from './admin-orders/admin-orders.component';
 import { MenuEditComponent } from './menu-edit/menu-edit.component';
 
 const routes: Routes = [
@@ -13,6 +14,7 @@ const routes: Routes = [
   { path: 'menu/beach', component: BeachMenuComponent },
   { path: 'admin/login', component: LoginPageComponent },
   { path: 'admin/product-control', component: AdminProductControlComponent },
+  { path: 'admin/orders', component: AdminOrdersComponent },
   { path: 'menu/create', component: MenuCreateComponent },
   { path: 'menu/delete', component: MenuDeleteComponent },
   { path: 'menu/edit/:id', component: MenuEditComponent },

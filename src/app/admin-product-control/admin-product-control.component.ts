@@ -46,6 +46,10 @@ export class AdminProductControlComponent {
     this.router.navigate(['menu/create']);
   }
 
+  goToOrders(): void {
+    this.router.navigate(['admin/orders']);
+  }
+
   goToMenu(): void {
     this.router.navigate(['menu/beach']);
   }

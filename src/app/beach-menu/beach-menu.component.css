@@ -353,3 +353,12 @@ button {
     right: 1rem;
   }
 }
+
+.cart { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #d8d2c4; }
+.cart button { cursor: pointer; }
+.cart-qty .qty { margin: 0 0.4rem; }
+.cart-total { text-align: right; font-weight: bold; margin: 0.5rem 0; }
+.order-note { width: 100%; min-height: 3rem; margin-bottom: 0.5rem; }
+.submit-order { width: 100%; padding: 0.6rem; }
+.submit-order:disabled { opacity: 0.6; }
+.order-success { background: #e6f4e6; }

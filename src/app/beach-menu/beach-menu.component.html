@@ -42,6 +42,9 @@
             <td class="item-price">
               {{ item.price !== null ? (item.price | number:'1.0-0') + ' ₺' : '' }}
             </td>
+            <td class="item-cart" *ngIf="item.price !== null">
+              <button class="cart-add" (click)="addToCart(item)" [attr.aria-label]="(en ? 'Add ' : 'Ekle: ') + item.name">+</button>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -51,6 +54,52 @@
       </div>
     </div>
   </div>
+
+  <section class="cart" *ngIf="!isLoading && !hasError" aria-label="Cart">
+    <h2>{{ en ? 'Your order' : 'Siparişiniz' }}</h2>
+
+    <div *ngIf="placedOrder" class="alert order-success">
+      {{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) —
+      {{ placedOrder.totalAmount | number:'1.0-2' }} ₺
+    </div>
+    <div *ngIf="orderError" class="alert alert-error order-error">{{ orderError }}</div>
+
+    <div *ngIf="cart.lines.length === 0" class="no-items cart-empty">
+      {{ en ? 'Your cart is empty.' : 'Sepetiniz boş.' }}
+    </div>
+
+    <table *ngIf="cart.lines.length > 0" class="cart-table">
+      <tbody>
+        <tr *ngFor="let line of cart.lines">
+          <td class="item-name">{{ line.name }}</td>
+          <td class="cart-qty">
+            <button (click)="cart.decrement(line.productId)" aria-label="-">−</button>
+            <span class="qty">{{ line.quantity }}</span>
+            <button (click)="cart.setQuantity(line.productId, line.quantity + 1)" [disabled]="line.quantity >= maxQuantity" aria-label="+">+</button>
+          </td>
+          <td class="item-price">{{ cart.lineTotal(line) | number:'1.0-2' }} ₺</td>
+          <td><button (click)="cart.remove(line.productId)" [attr.aria-label]="en ? 'Remove' : 'Kaldır'">✕</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="cart.lines.length > 0" class="cart-total">
+      {{ en ? 'Total' : 'Toplam' }}: {{ cart.total | number:'1.0-2' }} ₺
+    </div>
+
+    <textarea *ngIf="cart.lines.length > 0" class="order-note" [(ngModel)]="note" [maxlength]="maxNoteLength"
+              [placeholder]="en ? 'Note (optional)' : 'Not (isteğe bağlı)'"></textarea>
+
+    <div *ngIf="!tableCode" class="alert alert-error table-missing">
+      {{ en ? 'Table not detected. Please scan the QR code on your table again to order.'
+            : 'Masa bilgisi bulunamadı. Sipariş vermek için masanızdaki QR kodu tekrar okutun.' }}
+    </div>
+    <div *ngIf="tableCode" class="table-info">{{ en ? 'Table' : 'Masa' }}: {{ tableCode }}</div>
+
+    <button class="submit-order" (click)="submitOrder()" [disabled]="!canSubmit">
+      {{ isSubmitting ? (en ? 'Sending...' : 'Gönderiliyor...') : (en ? 'Place order' : 'Sipariş ver') }}
+    </button>
+  </section>
 
     <footer class="footer">
   <span>

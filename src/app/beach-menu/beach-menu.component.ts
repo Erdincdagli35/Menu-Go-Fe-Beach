@@ -4,6 +4,9 @@ import { ActivatedRoute, Router} from '@angular/router';
 import { BeachCategory } from '../model/beach-category';
 import { BeachMenuResponse } from '../model/beach-menu-response';
 import { MenuService } from '../service/menu-service';
+import { CartService } from '../service/cart-service';
+import { describeOrderError, OrderService } from '../service/order-service';
+import { MAX_NOTE_LENGTH, MAX_QUANTITY, Order, TABLE_CODE_PATTERN } from '../model/order';
 
 @Component({
   selector: 'app-beach-menu',
@@ -22,12 +25,71 @@ export class BeachMenuComponent {
     showAdminLogin: boolean = false ;
     adminPassword: string = "" ;
 
+    // Order flow
+    tableCode: string | null = null;
+    note: string = '';
+    readonly maxNoteLength = MAX_NOTE_LENGTH;
+    readonly maxQuantity = MAX_QUANTITY;
+    isSubmitting = false;
+    orderError = '';
+    placedOrder: Order | null = null;
+
     constructor(private menuService: MenuService,
-                private route: ActivatedRoute, private router: Router
+                private route: ActivatedRoute, private router: Router,
+                public cart: CartService, private orderService: OrderService
     ) {}
 
     ngOnInit(): void {
+      this.tableCode = this.parseTableCode(this.route.snapshot?.queryParamMap?.get('table'));
       this.fetchMenu();
+    }
+
+    /** Provisional QR contract: ?table=T-12. Returns null when missing or invalid. */
+    parseTableCode(raw: string | null | undefined): string | null {
+      const value = (raw ?? '').trim();
+      return TABLE_CODE_PATTERN.test(value) ? value : null;
+    }
+
+    get en(): boolean {
+      return this.currentLang === 'EN';
+    }
+
+    get canSubmit(): boolean {
+      return !!this.tableCode && this.cart.lines.length > 0 && !this.isSubmitting
+        && this.note.length <= MAX_NOTE_LENGTH;
+    }
+
+    addToCart(item: BeachMenuResponse): void {
+      this.placedOrder = null;
+      this.orderError = '';
+      if (!this.cart.add(item)) {
+        this.orderError = this.en ? `Maximum ${MAX_QUANTITY} per product.` : `Ürün başına en fazla ${MAX_QUANTITY} adet.`;
+      }
+    }
+
+    submitOrder(): void {
+      if (!this.canSubmit || !this.tableCode) { return; }
+      this.isSubmitting = true;
+      this.orderError = '';
+      const note = this.note.trim();
+      this.orderService.create({
+        tableCode: this.tableCode,
+        lang: this.currentLang,
+        ...(note ? { note } : {}),
+        items: this.cart.lines.map(l => ({ productId: l.productId, quantity: l.quantity }))
+      }).subscribe({
+        next: order => {
+          this.isSubmitting = false;
+          this.placedOrder = order;
+          this.cart.clear();
+          this.note = '';
+        },
+        error: err => {
+          // Keep the cart so the customer can fix it and retry.
+          this.isSubmitting = false;
+          this.orderError = describeOrderError(err, this.currentLang);
+        }
+      });
     }
 
     fetchMenu(): void {

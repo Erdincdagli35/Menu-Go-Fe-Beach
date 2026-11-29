@@ -1,0 +1,9 @@
+@import '../admin-product-control/admin-product-control.component.css';
+
+.order-card { border: 1px solid #d8d2c4; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.75rem; background: #fff; }
+.order-head { display: flex; justify-content: space-between; align-items: center; }
+.order-time, .order-note { font-size: 0.85rem; color: #6a6a5a; }
+.order-total { text-align: right; font-weight: bold; margin: 0.25rem 0; }
+.order-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1rem; }
+.status-filter { margin-left: 0.5rem; }
