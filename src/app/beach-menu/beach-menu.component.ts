@@ -50,7 +50,7 @@ export class BeachMenuComponent {
   }
   get en(): boolean { return this.currentLang === 'EN'; }
   get canSubmit(): boolean { return this.cart.lines.length > 0 && !this.isSubmitting && !this.isResolvingLocation && !this.locationError && this.note.length <= MAX_NOTE_LENGTH; }
-  getProductImage(item: BeachMenuResponse): string { return item.imageUrl || this.categoryImages[item.category] || this.categoryImages.Snacks; }
+  getProductImage(item: BeachMenuResponse): string { return item.imageUrl || this.categoryImages[item.category] || this.categoryImages['Snacks']; }
   hideBrokenImage(event: Event): void { (event.target as HTMLImageElement).hidden = true; }
   scrollToCart(): void { document.getElementById('cart')?.scrollIntoView({ block: 'start' }); }
   addToCart(item: BeachMenuResponse): void {

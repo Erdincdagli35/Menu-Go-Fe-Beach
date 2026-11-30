@@ -28,7 +28,7 @@ export class AdminProductControlComponent {
   };
   constructor(private menuService: MenuService, private route: ActivatedRoute, private router: Router) {}
   ngOnInit(): void { this.loadItems(); }
-  getProductImage(item: BeachMenuResponse): string { return item.imageUrl || this.categoryImages[item.category] || this.categoryImages.Snacks; }
+  getProductImage(item: BeachMenuResponse): string { return item.imageUrl || this.categoryImages[item.category] || this.categoryImages['Snacks']; }
   loadItems(): void {
     this.isLoading = true;
     this.menuService.getBeachMenuList(this.currentLang).subscribe({
