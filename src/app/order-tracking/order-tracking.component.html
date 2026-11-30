@@ -1,0 +1,18 @@
+<main class="page tracking-page">
+  <section class="card tracking-card">
+    <p class="eyebrow">TERAS OTEL · ZAKKUM</p>
+    <h1 class="page-title">Sipariş Takibi</h1>
+    <p *ngIf="loading" role="status">Siparişiniz kontrol ediliyor…</p>
+    <div *ngIf="error" class="alert alert-error" role="alert">{{ error }}</div>
+    <ng-container *ngIf="order">
+      <p class="order-number">Sipariş #{{ order.id }}</p>
+      <div class="tracking-status" [class.is-cancelled]="order.status === 'CANCELLED'">
+        <span class="status-dot" aria-hidden="true"></span>
+        <strong>{{ statusLabel }}</strong>
+      </div>
+      <p class="tracking-help">Sipariş durumunuz otomatik olarak güncellenir.</p>
+      <p class="tracking-time">Son güncelleme: {{ order.updatedAt | date:'HH:mm' }}</p>
+    </ng-container>
+    <a class="ui-btn ui-btn--secondary back-link" routerLink="/menu/beach">Menüye dön</a>
+  </section>
+</main>

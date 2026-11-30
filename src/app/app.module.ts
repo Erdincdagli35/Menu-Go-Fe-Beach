@@ -13,6 +13,7 @@ import { MenuCreateComponent } from './menu-create/menu-create.component';
 import { MenuDeleteComponent } from './menu-delete/menu-delete.component';
 import { AdminOrdersComponent } from './admin-orders/admin-orders.component';
 import { MenuEditComponent } from './menu-edit/menu-edit.component';
+import { OrderTrackingComponent } from './order-tracking/order-tracking.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { MenuEditComponent } from './menu-edit/menu-edit.component';
     AdminProductControlComponent,
     MenuCreateComponent,
     MenuDeleteComponent,
-    AdminOrdersComponent
+    AdminOrdersComponent,
+    OrderTrackingComponent
   ],
   imports: [
     BrowserModule,

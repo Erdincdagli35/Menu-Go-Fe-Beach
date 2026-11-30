@@ -26,6 +26,19 @@ describe('OrderService', () => {
     req.flush({});
   });
 
+  it('resolves a location QR and tracks an order with its separate capability', () => {
+    service.resolveLocation('opaque-qr').subscribe();
+    const resolve = httpMock.expectOne(`${api}/public/locations/resolve?token=opaque-qr`);
+    expect(resolve.request.method).toBe('GET');
+    resolve.flush({ id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' });
+
+    service.trackOrder(15, 'tracking-secret').subscribe();
+    const track = httpMock.expectOne(`${api}/orders/public/15/status`);
+    expect(track.request.method).toBe('GET');
+    expect(track.request.headers.get('X-Order-Tracking-Token')).toBe('tracking-secret');
+    track.flush({ id: 15, status: 'NEW', createdAt: '', updatedAt: '' });
+  });
+
   it('lists orders with paging and status filter using the session', () => {
     service.list(2, 10, 'NEW').subscribe();
     const req = httpMock.expectOne(r => r.url === `${api}/orders`);

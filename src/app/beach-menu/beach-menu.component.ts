@@ -32,6 +32,10 @@ export class BeachMenuComponent {
     isSubmitting = false;
     orderError = '';
     placedOrder: Order | null = null;
+    locationName = '';
+    locationToken = '';
+    isResolvingLocation = false;
+    locationError = '';
 
     constructor(private menuService: MenuService,
                 private route: ActivatedRoute, private router: Router,
@@ -39,6 +43,15 @@ export class BeachMenuComponent {
     ) {}
 
     ngOnInit(): void {
+      const token = this.route.snapshot.queryParamMap.get('spot');
+      if (token) {
+        this.locationToken = token;
+        this.isResolvingLocation = true;
+        this.orderService.resolveLocation(token).subscribe({
+          next: location => { this.locationName = location.displayName; this.isResolvingLocation = false; },
+          error: () => { this.locationError = this.en ? 'This QR code is invalid or inactive. Please ask staff for help.' : 'Bu QR kod geçersiz veya devre dışı. Lütfen personelden yardım isteyin.'; this.isResolvingLocation = false; }
+        });
+      }
       this.fetchMenu();
     }
 
@@ -47,7 +60,7 @@ export class BeachMenuComponent {
     }
 
     get canSubmit(): boolean {
-      return this.cart.lines.length > 0 && !this.isSubmitting
+      return this.cart.lines.length > 0 && !this.isSubmitting && !this.isResolvingLocation && !this.locationError
         && this.note.length <= MAX_NOTE_LENGTH;
     }
 
@@ -71,11 +84,15 @@ export class BeachMenuComponent {
       this.orderService.create({
         lang: this.currentLang,
         ...(note ? { note } : {}),
+        ...(this.locationToken ? { locationToken: this.locationToken } : {}),
         items: this.cart.lines.map(l => ({ productId: l.productId, quantity: l.quantity }))
       }).subscribe({
         next: order => {
           this.isSubmitting = false;
           this.placedOrder = order;
+          if (order.trackingToken) {
+            try { sessionStorage.setItem('orderTrackingToken:' + order.id, order.trackingToken); } catch { /* browser storage may be unavailable */ }
+          }
           this.cart.clear();
           this.note = '';
         },
@@ -140,6 +157,10 @@ export class BeachMenuComponent {
 
     selectCategory(category: BeachCategory) {
       this.selectedCategory = category;
+    }
+
+    openOrderTracking(): void {
+      if (this.placedOrder) this.router.navigate(['/order', this.placedOrder.id]);
     }
 
     navigateToAdminPanel() {
