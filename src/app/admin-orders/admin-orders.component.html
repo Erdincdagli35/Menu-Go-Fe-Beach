@@ -44,7 +44,7 @@
   <div class="order-grid">
     <article class="order-card card" *ngFor="let order of orders">
       <div class="order-head">
-        <h2 class="order-id">#{{ order.id }}<ng-container *ngIf="order.tableCode"> · Masa {{ order.tableCode }}</ng-container></h2>
+        <h2 class="order-id">#{{ order.id }}<ng-container *ngIf="order.locationName"> · {{ order.locationName }}</ng-container><ng-container *ngIf="!order.locationName && order.tableCode"> · Masa {{ order.tableCode }}</ng-container></h2>
         <span class="order-status status-{{ order.status }}">{{ order.status }}</span>
       </div>
       <div class="order-time">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>

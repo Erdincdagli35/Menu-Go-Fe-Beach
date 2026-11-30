@@ -18,6 +18,7 @@ export const MAX_NOTE_LENGTH = 500;
 export interface CreateOrderRequest {
   lang?: string;
   note?: string;
+  locationToken?: string;
   items: { productId: number; quantity: number }[];
 }
 
@@ -33,6 +34,8 @@ export interface OrderItem {
 export interface Order {
   id: number;
   tableCode?: string | null;
+  locationName?: string | null;
+  trackingToken?: string | null;
   status: OrderStatus;
   note: string | null;
   totalAmount: number;
@@ -54,3 +57,6 @@ export interface ApiError {
   error?: string;
   messages?: string[];
 }
+
+export interface LocationResolution { id: number; displayName: string; locationType: string; }
+export interface TrackedOrder { id: number; status: OrderStatus; createdAt: string; updatedAt: string; }

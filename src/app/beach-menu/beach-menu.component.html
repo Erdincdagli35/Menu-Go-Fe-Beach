@@ -18,6 +18,9 @@
 </header>
 
 <main class="page menu-page">
+  <div *ngIf="locationName" class="alert" role="status">{{ en ? "Ordering for" : "Sipariş konumu" }}: <strong>{{ locationName }}</strong></div>
+  <div *ngIf="locationError" class="alert alert-error" role="alert">{{ locationError }}</div>
+  <div *ngIf="isResolvingLocation" class="alert alert--loading" role="status">{{ en ? "Checking QR code…" : "QR kod kontrol ediliyor…" }}</div>
   <div class="page-head">
     <div>
       <h1 class="page-title">{{ en ? 'Beach Menu' : 'Plaj Menüsü' }}</h1>
@@ -73,6 +76,7 @@
       <div *ngIf="placedOrder" class="alert order-success" role="status">
         <span>{{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) —
         {{ placedOrder.totalAmount | number:'1.0-2' }} ₺</span>
+        <button *ngIf="placedOrder.trackingToken" type="button" class="ui-btn ui-btn--secondary" (click)="openOrderTracking()">{{ en ? "Track order" : "Siparişimi takip et" }}</button>
       </div>
       <div *ngIf="orderError" class="alert alert-error order-error" role="alert">{{ orderError }}</div>
 

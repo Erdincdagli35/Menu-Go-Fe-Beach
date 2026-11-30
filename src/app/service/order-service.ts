@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular
 import { Injectable } from '@angular/core';
 import { Observable, switchMap } from 'rxjs';
 
-import { CreateOrderRequest, Order, OrderPage, OrderStatus } from '../model/order';
+import { CreateOrderRequest, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder } from '../model/order';
 
 interface CsrfResponse {
   token: string;
@@ -19,6 +19,16 @@ export class OrderService {
   /** Public, CSRF-exempt. Only ids and quantities are sent; the server prices the order. */
   create(request: CreateOrderRequest): Observable<Order> {
     return this.http.post<Order>(this.orderURL, request);
+  }
+
+  resolveLocation(token: string): Observable<LocationResolution> {
+    return this.http.get<LocationResolution>(`${this.apiURL}/public/locations/resolve`, { params: { token } });
+  }
+
+  trackOrder(id: number, token: string): Observable<TrackedOrder> {
+    return this.http.get<TrackedOrder>(`${this.orderURL}/public/${id}/status`, {
+      headers: new HttpHeaders({ 'X-Order-Tracking-Token': token })
+    });
   }
 
   list(page = 0, size = 20, status?: OrderStatus | null): Observable<OrderPage> {

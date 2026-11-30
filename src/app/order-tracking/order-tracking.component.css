@@ -1,0 +1,10 @@
+:host { display: block; }
+.tracking-page { min-height: 65vh; display: grid; place-items: center; }
+.tracking-card { width: min(100%, 520px); padding: var(--s-5); display: grid; gap: var(--s-3); }
+.eyebrow { color: var(--ink-muted); font-size: .75rem; letter-spacing: .12em; font-weight: 700; }
+.order-number, .tracking-time { color: var(--ink-muted); }
+.tracking-status { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-md); background: var(--leaf-100); color: var(--leaf-900); font-size: 1.2rem; }
+.tracking-status.is-cancelled { background: var(--err-bg); color: var(--err-fg); }
+.status-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.tracking-help { color: var(--ink-muted); }
+.back-link { justify-self: start; text-decoration: none; display: inline-flex; align-items: center; }
