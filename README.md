@@ -2,13 +2,19 @@
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 15.2.11.
 
+## Umbrella QR codes
+
+See [docs/UMBRELLA_QR_CODES.md](docs/UMBRELLA_QR_CODES.md) for the test umbrella QR workflow and the local PNG generator.
+
+Active QR tokens and generated token-bearing PNGs are intentionally excluded from this public repository. Generate printable QR images locally from the raw tokens issued by the backend.
+
 ## Development server
 
 Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
 
 ## Code scaffolding
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|module`.
 
 ## Build
 
