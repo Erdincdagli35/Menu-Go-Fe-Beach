@@ -6,4 +6,5 @@ export interface BeachMenuResponse {
   description: string;
   price: number;
   category: BeachCategory;
+  imageUrl?: string | null;
 }

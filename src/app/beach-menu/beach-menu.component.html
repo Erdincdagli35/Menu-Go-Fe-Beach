@@ -39,19 +39,16 @@
   <div class="menu-layout" *ngIf="!isLoading && !hasError">
     <section class="menu-main" [attr.aria-label]="en ? 'Menu' : 'Menü'">
       <nav class="category-nav" [attr.aria-label]="en ? 'Categories' : 'Kategoriler'">
-        <button
-          type="button"
-          *ngFor="let cat of categories"
-          (click)="selectCategory(cat)"
-          [class.active]="cat === selectedCategory"
-          [attr.aria-pressed]="cat === selectedCategory"
-        >
+        <button type="button" *ngFor="let cat of categories" (click)="selectCategory(cat)"
+          [class.active]="cat === selectedCategory" [attr.aria-pressed]="cat === selectedCategory">
           {{ getCategoryLabel(cat) }}
         </button>
       </nav>
 
       <ul class="product-grid" *ngIf="selectedCategory">
         <li class="product-card" *ngFor="let item of getItemsByCategory(selectedCategory)">
+          <img class="product-card__image" [src]="getProductImage(item)" [alt]="item.name" loading="lazy" decoding="async"
+               (error)="hideBrokenImage($event)" />
           <div class="product-card__text">
             <h2 class="item-name">{{ item.name }}</h2>
             <p class="item-description" *ngIf="item.description">{{ item.description }}</p>
@@ -64,7 +61,6 @@
           </div>
         </li>
       </ul>
-
       <div *ngIf="selectedCategory && getItemsByCategory(selectedCategory).length === 0" class="no-items">
         {{ en ? 'There are no products in this category.' : 'Bu kategoride ürün bulunmamaktadır.' }}
       </div>
@@ -72,18 +68,12 @@
 
     <aside class="cart card" id="cart" aria-label="Cart">
       <h2 class="cart__title">{{ en ? 'Your order' : 'Siparişiniz' }}</h2>
-
       <div *ngIf="placedOrder" class="alert order-success" role="status">
-        <span>{{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) —
-        {{ placedOrder.totalAmount | number:'1.0-2' }} ₺</span>
+        <span>{{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) — {{ placedOrder.totalAmount | number:'1.0-2' }} ₺</span>
         <button *ngIf="placedOrder.trackingToken" type="button" class="ui-btn ui-btn--secondary" (click)="openOrderTracking()">{{ en ? "Track order" : "Siparişimi takip et" }}</button>
       </div>
       <div *ngIf="orderError" class="alert alert-error order-error" role="alert">{{ orderError }}</div>
-
-      <div *ngIf="cart.lines.length === 0" class="no-items cart-empty">
-        {{ en ? 'Your cart is empty.' : 'Sepetiniz boş.' }}
-      </div>
-
+      <div *ngIf="cart.lines.length === 0" class="no-items cart-empty">{{ en ? 'Your cart is empty.' : 'Sepetiniz boş.' }}</div>
       <ul *ngIf="cart.lines.length > 0" class="cart-lines">
         <li *ngFor="let line of cart.lines" class="cart-line">
           <span class="cart-line__name">{{ line.name }}</span>
@@ -96,17 +86,13 @@
           <button type="button" class="cart-remove" (click)="cart.remove(line.productId)" [attr.aria-label]="(en ? 'Remove ' : 'Kaldır: ') + line.name">{{ en ? 'Remove' : 'Kaldır' }}</button>
         </li>
       </ul>
-
       <div *ngIf="cart.lines.length > 0" class="cart-total">
-        <span>{{ en ? 'Total' : 'Toplam' }}</span>
-        <span class="price">{{ cart.total | number:'1.0-2' }} ₺</span>
+        <span>{{ en ? 'Total' : 'Toplam' }}</span><span class="price">{{ cart.total | number:'1.0-2' }} ₺</span>
       </div>
-
       <div class="field" *ngIf="cart.lines.length > 0">
         <label for="order-note">{{ en ? 'Note (optional)' : 'Not (isteğe bağlı)' }}</label>
         <textarea id="order-note" class="control order-note" [(ngModel)]="note" [maxlength]="maxNoteLength"></textarea>
       </div>
-
       <button type="button" class="ui-btn ui-btn--block submit-order" (click)="submitOrder()" [disabled]="!canSubmit">
         {{ isSubmitting ? (en ? 'Sending...' : 'Gönderiliyor...') : (en ? 'Place order' : 'Sipariş ver') }}
       </button>
@@ -114,17 +100,17 @@
   </div>
 </main>
 
-<!-- Mobile/tablet: persistent order summary that jumps to the cart -->
 <div class="cart-bar" *ngIf="!isLoading && !hasError && cart.lines.length > 0">
   <button type="button" class="ui-btn ui-btn--block" (click)="scrollToCart()">
-    <span>{{ en ? 'View order' : 'Siparişi gör' }}</span>
-    <span class="price cart-bar__total">{{ cart.total | number:'1.0-2' }} ₺</span>
+    <span>{{ en ? 'View order' : 'Siparişi gör' }}</span><span class="price cart-bar__total">{{ cart.total | number:'1.0-2' }} ₺</span>
   </button>
 </div>
 
 <footer class="footer">
-  <span>
-    © 2025 Developed by
+  <span>© {{ buildInfo.builtAt === 'local development' ? '2026' : buildInfo.builtAt.slice(0, 4) }} Developed by
     <a href="https://ed-software-solution.com/" target="_blank" rel="noopener noreferrer" class="footer-link">ED Software Solution</a>
+  </span>
+  <span class="build-stamp" [attr.title]="'Commit ' + buildInfo.commit">
+    TerasOtelBeach · v{{ buildInfo.version }} · {{ buildInfo.builtAt }} · {{ buildInfo.commit }}
   </span>
 </footer>

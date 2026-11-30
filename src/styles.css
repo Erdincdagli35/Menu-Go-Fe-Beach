@@ -212,3 +212,9 @@ textarea.control, textarea.form-control { min-height: 5.5rem; resize: vertical; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+
+/* Product imagery and build identity */
+.build-stamp { display:block; margin-top:0.35rem; color:var(--ink-muted); font-size:0.6875rem; letter-spacing:0.035em; font-variant-numeric:tabular-nums; opacity:.82; overflow-wrap:anywhere; }
+.field-hint { color:var(--ink-muted); font-size:.8125rem; line-height:1.45; }
+.item-row__image { width:72px; height:64px; object-fit:cover; border-radius:var(--r-sm); background:var(--surface-2); flex:none; }
