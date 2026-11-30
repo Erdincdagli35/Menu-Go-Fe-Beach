@@ -31,12 +31,15 @@ yarn-error.log
 # Miscellaneous
 /.angular/cache
 .sass-cache/
-/connect.lock
+connect.lock
 /coverage
 /libpeerconnection.log
 testem.log
 /typings
-
-# System files
 .DS_Store
 Thumbs.db
+
+# Local umbrella QR artifacts and raw token files
+/local-test-qrs/
+/umbrella-qr.tokens.json
+*.tokens.json
