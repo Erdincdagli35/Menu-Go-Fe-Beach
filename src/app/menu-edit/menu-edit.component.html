@@ -1,66 +1,11 @@
-<header class="app-header">
-  <div class="app-header__inner">
-    <div class="brand">
-      <img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" />
-      <div class="brand__text">
-        <span class="brand__name">Zakkum</span>
-        <span class="brand__sub">Yönetici Paneli</span>
-      </div>
-    </div>
-  </div>
-</header>
-
+<header class="app-header"><div class="app-header__inner"><div class="brand"><img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" /><div class="brand__text"><span class="brand__name">Zakkum</span><span class="brand__sub">Yönetici Paneli</span></div></div></div></header>
 <main class="page page--form">
-  <div class="page-head">
-    <h1 class="page-title">Ürün Güncelle</h1>
-  </div>
-
+  <div class="page-head"><h1 class="page-title">Ürün Güncelle</h1></div>
   <form class="form-card card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-
-    <div class="field dropdown">
-      <span class="field__label" id="cat-label">Kategori</span>
-      <button type="button" class="control dropdown-toggle" id="cat-toggle"
-              aria-haspopup="listbox" [attr.aria-expanded]="dropdownOpen" aria-labelledby="cat-label cat-toggle"
-              (click)="toggleDropdown()">
-        {{ form.get('beachCategory')?.value || 'Kategori Seç' }}
-      </button>
-      <ul class="dropdown-menu" role="listbox" aria-labelledby="cat-label" *ngIf="dropdownOpen">
-        <li *ngFor="let c of filteredCategories" role="presentation">
-          <button type="button" class="dropdown-item" role="option" (click)="selectCategory(c)">{{ c }}</button>
-        </li>
-      </ul>
-    </div>
-
-    <div class="field">
-      <label for="price">Fiyat (₺)</label>
-      <input id="price" type="number" inputmode="decimal" formControlName="price" class="control form-control" />
-      <div *ngIf="price?.touched && price?.invalid" class="field-error text-danger" role="alert">
-        Geçerli fiyat gir
-      </div>
-    </div>
-
-    <div formArrayName="translations" class="translations">
-      <fieldset *ngFor="let t of translations.controls; let i = index" [formGroupName]="i" class="translation">
-        <legend>{{ t.get('lang')?.value }}</legend>
-
-        <div class="field">
-          <label [attr.for]="'name-' + i">Ad</label>
-          <input [id]="'name-' + i" formControlName="name" class="control form-control" />
-          <div *ngIf="t.get('name')?.touched && t.get('name')?.invalid" class="field-error text-danger" role="alert">
-            Zorunlu alan
-          </div>
-        </div>
-
-        <div class="field">
-          <label [attr.for]="'desc-' + i">Açıklama</label>
-          <textarea [id]="'desc-' + i" formControlName="description" class="control form-control"></textarea>
-        </div>
-      </fieldset>
-    </div>
-
-    <div class="form-actions">
-      <button type="button" class="ui-btn ui-btn--secondary" (click)="cancel()">İptal</button>
-      <button type="submit" class="ui-btn" [disabled]="submitting">Kaydet</button>
-    </div>
+    <div class="field dropdown"><span class="field__label" id="cat-label">Kategori</span><button type="button" class="control dropdown-toggle" id="cat-toggle" aria-haspopup="listbox" [attr.aria-expanded]="dropdownOpen" aria-labelledby="cat-label cat-toggle" (click)="toggleDropdown()">{{ form.get('beachCategory')?.value || 'Kategori Seç' }}</button><ul class="dropdown-menu" role="listbox" aria-labelledby="cat-label" *ngIf="dropdownOpen"><li *ngFor="let c of filteredCategories" role="presentation"><button type="button" class="dropdown-item" role="option" (click)="selectCategory(c)">{{ c }}</button></li></ul></div>
+    <div class="field"><label for="price">Fiyat (₺)</label><input id="price" type="number" inputmode="decimal" formControlName="price" class="control form-control" /><div *ngIf="price?.touched && price?.invalid" class="field-error text-danger" role="alert">Geçerli fiyat gir</div></div>
+    <div class="field"><label for="imageUrl">Ürün fotoğrafı URL'si (HTTPS)</label><input id="imageUrl" type="url" formControlName="imageUrl" class="control form-control" placeholder="https://images.unsplash.com/..." /><small class="field-hint">Boş bırakılırsa menüde kategoriye ait varsayılan fotoğraf kullanılır.</small><div *ngIf="form.get('imageUrl')?.touched && form.get('imageUrl')?.invalid" class="field-error" role="alert">Geçerli bir HTTPS görsel adresi girin.</div></div>
+    <div formArrayName="translations" class="translations"><fieldset *ngFor="let t of translations.controls; let i = index" [formGroupName]="i" class="translation"><legend>{{ t.get('lang')?.value }}</legend><div class="field"><label [attr.for]="'name-' + i">Ad</label><input [id]="'name-' + i" formControlName="name" class="control form-control" /><div *ngIf="t.get('name')?.touched && t.get('name')?.invalid" class="field-error text-danger" role="alert">Zorunlu alan</div></div><div class="field"><label [attr.for]="'desc-' + i">Açıklama</label><textarea [id]="'desc-' + i" formControlName="description" class="control form-control"></textarea></div></fieldset></div>
+    <div class="form-actions"><button type="button" class="ui-btn ui-btn--secondary" (click)="cancel()">İptal</button><button type="submit" class="ui-btn" [disabled]="submitting">Kaydet</button></div>
   </form>
 </main>

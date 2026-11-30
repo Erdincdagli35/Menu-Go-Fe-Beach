@@ -5,136 +5,20 @@ import { MenuService } from '../service/menu-service';
 import { BeachCategory } from '../model/beach-category';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { BeachMenu } from '../model/beach-menu';
-
-@Component({
-  selector: 'app-menu-edit',
-  standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
-  templateUrl: './menu-edit.component.html',
-  styleUrls: ['./menu-edit.component.css']
-})
+@Component({ selector: 'app-menu-edit', standalone: true, imports: [ReactiveFormsModule, CommonModule], templateUrl: './menu-edit.component.html', styleUrls: ['./menu-edit.component.css'] })
 export class MenuEditComponent implements OnInit {
-
-  form: FormGroup;
-  id!: number;
-  submitting = false;
-  
-  beachCategory: string[] = [];
-  filteredCategories: string[] = [];
-  dropdownOpen = false;
-
-  constructor(
-    private fb: FormBuilder,
-    private menuService: MenuService,
-    private route: ActivatedRoute,
-    private router: Router) 
-    {
-    this.form = this.fb.group({
-      price: [0],
-      beachCategory: [''],
-      translations: this.fb.array([])   // 🔥 boş ama TANIMLI olmalı
-    });
+  form: FormGroup; id!: number; submitting = false; beachCategory: string[] = []; filteredCategories: string[] = []; dropdownOpen = false;
+  constructor(private fb: FormBuilder, private menuService: MenuService, private route: ActivatedRoute, private router: Router) {
+    this.form = this.fb.group({ price: [0], imageUrl: ['', [Validators.maxLength(2048), Validators.pattern(/^https:\/\/.+/i)]], beachCategory: [''], translations: this.fb.array([]) });
   }
-
-  ngOnInit(): void {
-    this.id = Number(this.route.snapshot.paramMap.get('id'));
-
-    if (!this.id) {
-      alert('Geçersiz ürün id');
-      this.router.navigate(['admin/product-control']);
-      return;
-    }
-
-    this.loadCategoriesFromEnum();
-    this.getItem(); // 🔥 TEK ÇAĞRI
- }
-
-  private loadCategoriesFromEnum(): void {
-    const vals = Object.values(BeachCategory).filter(v => typeof v === 'string') as string[];
-    this.beachCategory = vals;
-    this.filteredCategories = [...this.beachCategory];
-  }
-
-  get translations(): FormArray {
-    return this.form.get('translations') as FormArray;
-  }
-
-  get price() {
-    return this.form.get('price') ;
-  }
-  
-  createTranslation(t: any): FormGroup {
-    return this.fb.group({
-      id: [t.id],
-      lang: [t.lang],
-      name: [t.name, Validators.required],
-      description: [t.description]
-    });
-  }
-
-  getItem(): void {
-    this.menuService.getById(this.id).subscribe({
-      next: (res) => {
-        this.form.patchValue({
-          price: res.price,
-          beachCategory: res.beachCategory
-        });
-
-        const formArray = this.translations;
-        formArray.clear();
-
-        if (res.translations && res.translations.length > 0) {
-          res.translations.forEach(t => {
-            formArray.push(this.createTranslation(t));
-          });
-        } else {
-          formArray.push(this.createTranslation({ lang: 'TR', name: '', description: '' }));
-          formArray.push(this.createTranslation({ lang: 'EN', name: '', description: '' }));
-        }
-      },
-      error: () => {
-        alert('Ürün bulunamadı');
-        this.router.navigate(['admin/product-control']);
-      }
-    });
-  }
-
-  toggleDropdown(): void {
-    this.dropdownOpen = !this.dropdownOpen;
-  }
-
-  selectCategory(beachCategory: string): void {
-    this.form.get('beachCategory')?.setValue(beachCategory);
-    this.dropdownOpen = false;
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    this.submitting = true;
-
-    const payload = {
-      price: this.form.value.price,
-      beachCategory: this.form.value.beachCategory,
-      translations: this.form.value.translations
-    };
-
-    this.menuService.edit(this.id, payload).subscribe({
-      next: () => {
-        this.router.navigate(['admin/product-control']);
-      },
-      error: err => {
-        this.submitting = false;
-        alert('Güncelleme hatası: ' + (err.message || err));
-      }
-    });
-  }
-
-  cancel(): void {
-    this.router.navigate(['admin/product-control']);
-  }
+  ngOnInit(): void { this.id = Number(this.route.snapshot.paramMap.get('id')); if (!this.id) { alert('Geçersiz ürün id'); this.router.navigate(['admin/product-control']); return; } this.loadCategoriesFromEnum(); this.getItem(); }
+  private loadCategoriesFromEnum(): void { this.beachCategory = Object.values(BeachCategory).filter(v => typeof v === 'string') as string[]; this.filteredCategories = [...this.beachCategory]; }
+  get translations(): FormArray { return this.form.get('translations') as FormArray; }
+  get price() { return this.form.get('price'); }
+  createTranslation(t: any): FormGroup { return this.fb.group({ id: [t.id], lang: [t.lang], name: [t.name, Validators.required], description: [t.description] }); }
+  getItem(): void { this.menuService.getById(this.id).subscribe({ next: res => { this.form.patchValue({ price: res.price, beachCategory: res.beachCategory, imageUrl: res.imageUrl || '' }); const arr = this.translations; arr.clear(); if (res.translations?.length) res.translations.forEach(t => arr.push(this.createTranslation(t))); else { arr.push(this.createTranslation({ lang: 'TR', name: '', description: '' })); arr.push(this.createTranslation({ lang: 'EN', name: '', description: '' })); } }, error: () => { alert('Ürün bulunamadı'); this.router.navigate(['admin/product-control']); } }); }
+  toggleDropdown(): void { this.dropdownOpen = !this.dropdownOpen; }
+  selectCategory(beachCategory: string): void { this.form.get('beachCategory')?.setValue(beachCategory); this.dropdownOpen = false; }
+  submit(): void { if (this.form.invalid) { this.form.markAllAsTouched(); return; } this.submitting = true; const payload = { price: this.form.value.price, beachCategory: this.form.value.beachCategory, imageUrl: this.form.value.imageUrl || null, translations: this.form.value.translations }; this.menuService.edit(this.id, payload).subscribe({ next: () => { this.router.navigate(['admin/product-control']); }, error: err => { this.submitting = false; alert('Güncelleme hatası: ' + (err.message || err)); } }); }
+  cancel(): void { this.router.navigate(['admin/product-control']); }
 }

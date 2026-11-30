@@ -1,12 +1,6 @@
 <header class="app-header">
   <div class="app-header__inner">
-    <div class="brand">
-      <img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" />
-      <div class="brand__text">
-        <span class="brand__name">Zakkum</span>
-        <span class="brand__sub">Yönetici Paneli</span>
-      </div>
-    </div>
+    <div class="brand"><img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" /><div class="brand__text"><span class="brand__name">Zakkum</span><span class="brand__sub">Yönetici Paneli</span></div></div>
     <nav class="admin-nav" aria-label="Yönetici">
       <button type="button" class="admin-nav__link" aria-current="page">Ürün İşlemleri</button>
       <button type="button" class="admin-nav__link" (click)="goToOrders()">Siparişler</button>
@@ -14,46 +8,23 @@
     </nav>
   </div>
 </header>
-
 <main class="page">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">Ürün İşlemleri</h1>
-      <p class="page-lead" *ngIf="!isLoading && !hasError">{{ items.length }} ürün</p>
-    </div>
-    <button type="button" class="ui-btn add-btn" (click)="addItem()">+ Ürün Ekle</button>
-  </div>
-
-  <div *ngIf="isLoading" class="alert alert--loading" role="status">
-    <span class="spinner" aria-hidden="true"></span>Yükleniyor...
-  </div>
-  <div *ngIf="hasError" class="alert alert-error" role="alert">
-    Veri alınamadı.
-    <button type="button" class="ui-btn ui-btn--secondary" (click)="loadItems()">Tekrar dene</button>
-  </div>
-
+  <div class="page-head"><div><h1 class="page-title">Ürün İşlemleri</h1><p class="page-lead" *ngIf="!isLoading && !hasError">{{ items.length }} ürün</p></div><button type="button" class="ui-btn add-btn" (click)="addItem()">+ Ürün Ekle</button></div>
+  <div *ngIf="isLoading" class="alert alert--loading" role="status"><span class="spinner" aria-hidden="true"></span>Yükleniyor...</div>
+  <div *ngIf="hasError" class="alert alert-error" role="alert">Veri alınamadı.<button type="button" class="ui-btn ui-btn--secondary" (click)="loadItems()">Tekrar dene</button></div>
   <div *ngIf="!isLoading && !hasError">
     <ul class="item-list card" *ngIf="items.length > 0">
       <li class="item-row" *ngFor="let item of items">
-        <div class="item-row__text">
-          <div class="item-name">{{ item.name }}</div>
-          <div class="item-description" *ngIf="item.description">{{ item.description }}</div>
-        </div>
+        <img class="item-row__image" [src]="getProductImage(item)" [alt]="item.name" loading="lazy" decoding="async" (error)="$any($event.target).hidden = true" />
+        <div class="item-row__text"><div class="item-name">{{ item.name }}</div><div class="item-description" *ngIf="item.description">{{ item.description }}</div></div>
         <span class="price item-price">{{ item.price | number:'1.0-0' }} ₺</span>
-        <div class="item-actions">
-          <button type="button" class="ui-btn ui-btn--secondary edit-btn" (click)="editItem(item.id)" [attr.aria-label]="'Düzenle: ' + item.name">Düzenle</button>
-          <button type="button" class="ui-btn ui-btn--danger delete-btn" (click)="deleteItem(item.id)" [attr.aria-label]="'Sil: ' + item.name">Sil</button>
-        </div>
+        <div class="item-actions"><button type="button" class="ui-btn ui-btn--secondary edit-btn" (click)="editItem(item.id)" [attr.aria-label]="'Düzenle: ' + item.name">Düzenle</button><button type="button" class="ui-btn ui-btn--danger delete-btn" (click)="deleteItem(item.id)" [attr.aria-label]="'Sil: ' + item.name">Sil</button></div>
       </li>
     </ul>
-
     <div *ngIf="items.length === 0" class="no-items">Ürün bulunmamaktadır.</div>
   </div>
 </main>
-
 <footer class="footer">
-  <span>
-    © 2025 Developed by
-    <a href="https://ed-software-solution.com/" target="_blank" rel="noopener noreferrer" class="footer-link">ED Software Solution</a>
-  </span>
+  <span>© 2026 Developed by <a href="https://ed-software-solution.com/" target="_blank" rel="noopener noreferrer" class="footer-link">ED Software Solution</a></span>
+  <span class="build-stamp" [attr.title]="'Commit ' + buildInfo.commit">TerasOtelBeach · v{{ buildInfo.version }} · {{ buildInfo.builtAt }} · {{ buildInfo.commit }}</span>
 </footer>

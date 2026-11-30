@@ -34,3 +34,7 @@
   .app-header__inner .admin-nav { flex: none; order: 0; margin: 0; }
   .brand { margin-right: auto; }
 }
+
+.item-row__image { width:72px; height:64px; object-fit:cover; border-radius:var(--r-sm); background:var(--surface-2); flex:none; }
+.item-row { grid-template-columns:72px minmax(0, 1fr) 100px auto; align-items:center; }
+@media (max-width:767px) { .item-row { grid-template-columns:56px minmax(0, 1fr); } .item-row__image { width:56px; height:56px; } .item-price { grid-column:2; text-align:left; } .item-actions { grid-column:1 / -1; } }

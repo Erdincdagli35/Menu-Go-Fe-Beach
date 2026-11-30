@@ -2,10 +2,11 @@ import { BeachCategory } from "./beach-category";
 import { MenuItemTranslation } from "../model/menu-item-translation.model";
 
 export interface BeachMenu {
-    id : number;
+    id: number;
     name: string;
     description: string;
     price: number;
     beachCategory: BeachCategory;
     translations: MenuItemTranslation[];
+    imageUrl?: string | null;
 }
