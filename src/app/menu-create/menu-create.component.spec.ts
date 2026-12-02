@@ -45,6 +45,7 @@ describe('MenuCreateComponent', () => {
   it('submits price, category and TR/EN translations, then navigates to admin', () => {
     component.form.setValue({
       price: 232,
+      imageUrl: '',
       beachCategory: BeachCategory.Burgers,
       translations: [
         { lang: 'TR', name: 'Burger', description: 'Türkçe açıklama' },
@@ -57,6 +58,7 @@ describe('MenuCreateComponent', () => {
 
     expect(menuService.create).toHaveBeenCalledWith({
       price: 232,
+      imageUrl: '',
       beachCategory: BeachCategory.Burgers,
       translations: [
         { lang: 'TR', name: 'Burger', description: 'Türkçe açıklama' },
@@ -71,6 +73,7 @@ describe('MenuCreateComponent', () => {
     spyOn(window, 'alert');
     component.form.setValue({
       price: 100,
+      imageUrl: '',
       beachCategory: 'Snacks',
       translations: [
         { lang: 'TR', name: 'Atıştırmalık', description: '' },

@@ -53,3 +53,33 @@ The backend issues the raw token when an admin creates or rotates a location QR 
 - `TEST-U01`, `TEST-U02`, and `TEST-U03` are test location labels, not valid QR tokens.
 - The QR query parameter is `spot`; its value must be the raw token returned by the backend.
 - Never substitute a location ID or a made-up value for the raw token.
+
+## Frontend/backend contract (verified against backend `test`, 2026-12-02)
+
+Source of truth: `LocationController`, `LocationService`, `OrderService`, `OrderDtos` in Menu-Go-Be-Beach `test`. The frontend uses only these fields.
+
+| Step | Request | Success | Failure the UI handles |
+| --- | --- | --- | --- |
+| Scan | `GET /menu/beach?spot=<raw token>` | Only `spot` is read. Other query params (e.g. the old `?table=T-12`) are ignored. | No `spot`: menu opens, notice "No umbrella QR detected", orders are not linked to an umbrella. |
+| Resolve | `GET /api/public/locations/resolve?token=<raw>` | `200 { id, displayName, locationType }`; UI shows `displayName` | `404` = unknown, revoked or inactive: ordering blocked, "invalid or inactive". Anything else (offline, 5xx): ordering blocked, "could not verify" with a retry button. Tokens over 128 chars are rejected locally (backend limit). |
+| Order | `POST /api/orders` `{ lang, note?, locationToken?, items: [{ productId, quantity }] }` | `201 { id, locationName, trackingToken, totalAmount, ... }`; UI shows id, umbrella name, total, and a track link | `404` with a QR token = QR revoked after scan (cart kept, QR error shown). `400`/`422`/`0`/other: existing messages from `describeOrderError`. |
+| Track | `GET /api/orders/public/{id}/status` with header `X-Order-Tracking-Token` | `200 { id, status, createdAt, updatedAt }` | 404: shown as "not found in this browser session". |
+
+The browser never sends a location id. The raw token is the only credential, it is kept in memory only, and no token is stored in this repository.
+
+### Known backend dependency (not fixed here)
+
+On the deployed test backend, `GET /api/public/locations/resolve?token=<unknown>` returns `500` instead of `404`, and a missing `token` returns `400` with no `messages`. Cause: `OrderExceptionHandler` is `@RestControllerAdvice(assignableTypes = OrderController.class)`, so `OrderException` thrown by `LocationController` is not mapped. Until the backend covers `LocationController`, the UI shows "could not verify" for an invalid QR, not "invalid or inactive". Both block ordering. Valid QRs are unaffected.
+
+### Manual test walkthrough (needs an active test QR)
+
+Prerequisites: backend test has the umbrella migration and the 404 mapping above; an admin has created a location (`POST /api/admin/locations`, `{"displayName":"TEST-U01","locationType":"UMBRELLA"}`) and copied the one-time `qrToken` into the local `umbrella-qr.tokens.json`. Do not paste the token into chat, tickets or commits.
+
+1. Generate the PNG: `python scripts/generate-umbrella-qrs.py --tokens-file umbrella-qr.tokens.json`.
+2. Scan `local-test-qrs/test-u01.png` with a phone. Expect: menu opens, green "Ordering for: TEST-U01" banner, no yellow "No umbrella QR" notice.
+3. Add two products, add a note, press "Place order". Expect: "Order received (#id) · TEST-U01 · total" and a "Track order" button.
+4. In admin orders (`/admin/orders`), the new order is labelled with TEST-U01 and not another umbrella.
+5. Press "Track order". Expect the status page; changing the status in admin shows up within 10 seconds.
+6. Rotate or deactivate TEST-U01, then rescan the old PNG. Expect the red error banner and a disabled "Place order" (message depends on the backend dependency above).
+7. Open `/menu/beach?spot=made-up` and `/menu/beach?table=T-12`. Expect the red banner for the first and the yellow notice for the second.
+8. Turn off the network after the QR resolved, then submit. Expect "Cannot reach the server" and the cart is kept.

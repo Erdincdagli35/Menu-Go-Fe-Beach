@@ -18,8 +18,11 @@
 </header>
 
 <main class="page menu-page">
-  <div *ngIf="locationName" class="alert" role="status">{{ en ? "Ordering for" : "Sipariş konumu" }}: <strong>{{ locationName }}</strong></div>
-  <div *ngIf="locationError" class="alert alert-error" role="alert">{{ locationError }}</div>
+  <div *ngIf="locationName" class="alert location-ok" role="status">{{ en ? "Ordering for" : "Sipariş konumu" }}: <strong>{{ locationName }}</strong></div>
+  <div *ngIf="locationError" class="alert alert-error location-error" role="alert">{{ locationError }}
+    <button *ngIf="locationState === 'unverified'" type="button" class="ui-btn ui-btn--secondary" (click)="resolveLocation()">{{ en ? 'Try again' : 'Tekrar dene' }}</button>
+  </div>
+  <div *ngIf="hasNoLocation" class="alert location-missing" role="status">{{ en ? "No umbrella QR detected. You can browse the menu, but orders will not be linked to an umbrella. Scan the QR code on your umbrella to order." : "Şemsiye QR kodu algılanmadı. Menüye göz atabilirsiniz ancak siparişiniz bir şemsiyeye bağlanmaz. Sipariş vermek için şemsiyenizdeki QR kodu okutun." }}</div>
   <div *ngIf="isResolvingLocation" class="alert alert--loading" role="status">{{ en ? "Checking QR code…" : "QR kod kontrol ediliyor…" }}</div>
   <div class="page-head">
     <div>
@@ -69,7 +72,7 @@
     <aside class="cart card" id="cart" aria-label="Cart">
       <h2 class="cart__title">{{ en ? 'Your order' : 'Siparişiniz' }}</h2>
       <div *ngIf="placedOrder" class="alert order-success" role="status">
-        <span>{{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }}) — {{ placedOrder.totalAmount | number:'1.0-2' }} ₺</span>
+        <span>{{ en ? 'Order received' : 'Siparişiniz alındı' }} (#{{ placedOrder.id }})<ng-container *ngIf="placedOrder.locationName"> · {{ placedOrder.locationName }}</ng-container> — {{ placedOrder.totalAmount | number:'1.0-2' }} ₺</span>
         <button *ngIf="placedOrder.trackingToken" type="button" class="ui-btn ui-btn--secondary" (click)="openOrderTracking()">{{ en ? "Track order" : "Siparişimi takip et" }}</button>
       </div>
       <div *ngIf="orderError" class="alert alert-error order-error" role="alert">{{ orderError }}</div>

@@ -14,6 +14,8 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 export const MAX_LINES = 50;
 export const MAX_QUANTITY = 20;
 export const MAX_NOTE_LENGTH = 500;
+/** Backend rejects QR tokens longer than this (LocationService/OrderService). */
+export const MAX_LOCATION_TOKEN_LENGTH = 128;
 
 export interface CreateOrderRequest {
   lang?: string;
