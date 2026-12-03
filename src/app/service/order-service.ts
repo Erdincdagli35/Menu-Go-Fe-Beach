@@ -1,8 +1,8 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, map, switchMap } from 'rxjs';
 
-import { CreateOrderRequest, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder } from '../model/order';
+import { CreateOrderRequest, CustomerSessionResponse, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder } from '../model/order';
 
 interface CsrfResponse {
   token: string;
@@ -16,13 +16,43 @@ export class OrderService {
 
   constructor(private http: HttpClient) {}
 
-  /** Public, CSRF-exempt. Only ids and quantities are sent; the server prices the order. */
-  create(request: CreateOrderRequest): Observable<Order> {
-    return this.http.post<Order>(this.orderURL, request);
+  private readonly customerSessionKey = 'teras-otel.customer-session';
+
+  /** Creates an anonymous customer session from the opaque QR token. The raw session token stays in sessionStorage. */
+  resolveLocation(qrToken: string): Observable<LocationResolution> {
+    this.clearCustomerSession();
+    return this.http.post<CustomerSessionResponse>(`${this.apiURL}/public/customer-sessions`, { qrToken }).pipe(
+      map(response => {
+        try {
+          sessionStorage.setItem(this.customerSessionKey, JSON.stringify({ qrToken, sessionToken: response.sessionToken }));
+        } catch {
+          // If browser storage is unavailable, the order is safely rejected rather than sent without a session.
+        }
+        return response.location;
+      })
+    );
   }
 
-  resolveLocation(token: string): Observable<LocationResolution> {
-    return this.http.get<LocationResolution>(`${this.apiURL}/public/locations/resolve`, { params: { token } });
+  /** Public, CSRF-exempt. The umbrella is derived by the backend from X-Customer-Session. */
+  create(request: CreateOrderRequest): Observable<Order> {
+    const session = this.readCustomerSession();
+    const headers = session ? new HttpHeaders({ 'X-Customer-Session': session.sessionToken }) : undefined;
+    return this.http.post<Order>(this.orderURL, request, headers ? { headers } : {});
+  }
+
+  clearCustomerSession(): void {
+    try { sessionStorage.removeItem(this.customerSessionKey); } catch { /* browser storage may be unavailable */ }
+  }
+
+  private readCustomerSession(): { qrToken: string; sessionToken: string } | null {
+    try {
+      const raw = sessionStorage.getItem(this.customerSessionKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { qrToken?: unknown; sessionToken?: unknown };
+      return typeof parsed.qrToken === 'string' && typeof parsed.sessionToken === 'string' && parsed.sessionToken
+        ? { qrToken: parsed.qrToken, sessionToken: parsed.sessionToken }
+        : null;
+    } catch { return null; }
   }
 
   trackOrder(id: number, token: string): Observable<TrackedOrder> {

@@ -28,14 +28,15 @@ export class BeachMenuComponent {
   locationToken = '';
   isResolvingLocation = false;
   /** 'invalid' = backend said 404 (unknown, revoked or inactive QR); 'unverified' = could not be checked (network/5xx). Both block ordering. */
-  locationState: 'none' | 'ok' | 'invalid' | 'unverified' = 'none';
+  locationState: 'none' | 'ok' | 'invalid' | 'unverified' | 'sessionExpired' = 'none';
   /** True when the order is rejected because the QR is no longer valid; the cart is kept. */
   get locationError(): string {
     if (this.locationState === 'invalid') { return this.en ? 'This QR code is invalid or inactive. Please ask staff for help.' : 'Bu QR kod geçersiz veya devre dışı. Lütfen personelden yardım isteyin.'; }
-    if (this.locationState === 'unverified') { return this.en ? 'We could not verify this QR code. Check your connection and try again, or ask staff for help.' : 'Bu QR kod doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin veya personelden yardım isteyin.'; }
+    if (this.locationState === 'unverified') { return this.en ? 'We could not create a customer session. Check your connection and try again.' : 'Müşteri oturumu oluşturulamadı. Bağlantınızı kontrol edip tekrar deneyin.'; }
+    if (this.locationState === 'sessionExpired') { return this.en ? 'Your ordering session expired. Please retry, then place your order again.' : 'Sipariş oturumunuzun süresi doldu veya oturum doğrulanamadı. Yeniden deneyip siparişinizi tekrar gönderin.'; }
     return '';
   }
-  /** No verified umbrella: the menu opened without a usable ?spot= token. */
+  /** No verified umbrella: the menu can be browsed, but order submission requires a QR session. */
   get hasNoLocation(): boolean { return !this.locationToken && !this.isResolvingLocation; }
   private readonly categoryImages: Record<string, string> = {
     Burgers: 'https://images.unsplash.com/photo-1555658094-ca794654362c?auto=format&fit=crop&w=900&q=85',
@@ -58,6 +59,7 @@ export class BeachMenuComponent {
   resolveLocation(): void {
     if (!this.locationToken) return;
     this.locationName = '';
+    this.orderService.clearCustomerSession();
     if (this.locationToken.length > MAX_LOCATION_TOKEN_LENGTH) { this.locationState = 'invalid'; return; }
     this.isResolvingLocation = true;
     this.locationState = 'none';
@@ -67,7 +69,7 @@ export class BeachMenuComponent {
     });
   }
   get en(): boolean { return this.currentLang === 'EN'; }
-  get canSubmit(): boolean { return this.cart.lines.length > 0 && !this.isSubmitting && !this.isResolvingLocation && this.locationState !== 'invalid' && this.locationState !== 'unverified' && this.note.length <= MAX_NOTE_LENGTH; }
+  get canSubmit(): boolean { return this.cart.lines.length > 0 && !this.isSubmitting && !this.isResolvingLocation && this.locationState === 'ok' && this.note.length <= MAX_NOTE_LENGTH; }
   getProductImage(item: BeachMenuResponse): string { return item.imageUrl || this.categoryImages[item.category] || this.categoryImages['Snacks']; }
   hideBrokenImage(event: Event): void { (event.target as HTMLImageElement).hidden = true; }
   scrollToCart(): void { document.getElementById('cart')?.scrollIntoView({ block: 'start' }); }
@@ -79,12 +81,19 @@ export class BeachMenuComponent {
     if (!this.canSubmit) return;
     this.isSubmitting = true; this.orderError = '';
     const note = this.note.trim();
-    this.orderService.create({ lang: this.currentLang, ...(note ? { note } : {}), ...(this.locationToken ? { locationToken: this.locationToken } : {}), items: this.cart.lines.map(l => ({ productId: l.productId, quantity: l.quantity })) }).subscribe({
+    this.orderService.create({ lang: this.currentLang, ...(note ? { note } : {}), items: this.cart.lines.map(l => ({ productId: l.productId, quantity: l.quantity })) }).subscribe({
       next: order => { this.isSubmitting = false; this.placedOrder = order; if (order.trackingToken) { try { sessionStorage.setItem('orderTrackingToken:' + order.id, order.trackingToken); } catch { /* browser storage may be unavailable */ } } this.cart.clear(); this.note = ''; },
       error: err => {
         this.isSubmitting = false;
         // A 404 on an order that carries a QR token means the QR was revoked/deactivated since it was scanned; the cart is kept.
         if (this.locationToken && err?.status === 404) { this.locationState = 'invalid'; this.orderError = ''; return; }
+        if (err?.status === 401) {
+          this.orderService.clearCustomerSession();
+          this.locationName = '';
+          this.locationState = 'sessionExpired';
+          this.orderError = '';
+          return;
+        }
         this.orderError = describeOrderError(err, this.currentLang);
       }
     });

@@ -20,7 +20,6 @@ export const MAX_LOCATION_TOKEN_LENGTH = 128;
 export interface CreateOrderRequest {
   lang?: string;
   note?: string;
-  locationToken?: string;
   items: { productId: number; quantity: number }[];
 }
 
@@ -61,4 +60,5 @@ export interface ApiError {
 }
 
 export interface LocationResolution { id: number; displayName: string; locationType: string; }
+export interface CustomerSessionResponse { sessionToken: string; location: LocationResolution; }
 export interface TrackedOrder { id: number; status: OrderStatus; createdAt: string; updatedAt: string; }

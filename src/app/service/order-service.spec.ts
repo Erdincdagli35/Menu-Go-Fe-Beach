@@ -13,6 +13,7 @@ describe('OrderService', () => {
     TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
     service = TestBed.inject(OrderService);
     httpMock = TestBed.inject(HttpTestingController);
+    sessionStorage.clear();
   });
   afterEach(() => httpMock.verify());
 
@@ -23,14 +24,32 @@ describe('OrderService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(body);
     expect(req.request.headers.has('X-XSRF-TOKEN')).toBeFalse();
+    expect(req.request.headers.has('X-Customer-Session')).toBeFalse();
     req.flush({});
+  });
+
+  it('creates a customer session from the QR and sends its token in the order header', () => {
+    service.resolveLocation('opaque-qr').subscribe(location => expect(location.displayName).toBe('Şemsiye 01'));
+    const createSession = httpMock.expectOne(`${api}/public/customer-sessions`);
+    expect(createSession.request.method).toBe('POST');
+    expect(createSession.request.body).toEqual({ qrToken: 'opaque-qr' });
+    createSession.flush({ sessionToken: 'customer-session-secret', location: { id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' } });
+
+    const body = { lang: 'TR', items: [{ productId: 2, quantity: 1 }] };
+    service.create(body).subscribe();
+    const order = httpMock.expectOne(`${api}/orders`);
+    expect(order.request.method).toBe('POST');
+    expect(order.request.body).toEqual(body);
+    expect(order.request.body.locationToken).toBeUndefined();
+    expect(order.request.headers.get('X-Customer-Session')).toBe('customer-session-secret');
+    order.flush({});
   });
 
   it('resolves a location QR and tracks an order with its separate capability', () => {
     service.resolveLocation('opaque-qr').subscribe();
-    const resolve = httpMock.expectOne(`${api}/public/locations/resolve?token=opaque-qr`);
-    expect(resolve.request.method).toBe('GET');
-    resolve.flush({ id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' });
+    const resolve = httpMock.expectOne(`${api}/public/customer-sessions`);
+    expect(resolve.request.method).toBe('POST');
+    resolve.flush({ sessionToken: 'tracking-session', location: { id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' } });
 
     service.trackOrder(15, 'tracking-secret').subscribe();
     const track = httpMock.expectOne(`${api}/orders/public/15/status`);
