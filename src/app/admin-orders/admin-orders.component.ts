@@ -25,7 +25,9 @@ export class AdminOrdersComponent implements OnInit {
 
   constructor(private orderService: OrderService, private router: Router) {}
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+  }
 
   load(): void {
     this.isLoading = true;
@@ -47,7 +49,10 @@ export class AdminOrdersComponent implements OnInit {
     });
   }
 
-  onFilterChange(): void { this.page = 0; this.load(); }
+  onFilterChange(): void {
+    this.page = 0;
+    this.load();
+  }
 
   goToPage(page: number): void {
     if (page < 0 || (this.totalPages > 0 && page >= this.totalPages) || page === this.page) { return; }
@@ -55,7 +60,9 @@ export class AdminOrdersComponent implements OnInit {
     this.load();
   }
 
-  allowedTransitions(order: Order): OrderStatus[] { return ORDER_TRANSITIONS[order.status] ?? []; }
+  allowedTransitions(order: Order): OrderStatus[] {
+    return ORDER_TRANSITIONS[order.status] ?? [];
+  }
 
   changeStatus(order: Order, status: OrderStatus): void {
     if (this.updatingId !== null || !this.allowedTransitions(order).includes(status)) { return; }
@@ -78,7 +85,15 @@ export class AdminOrdersComponent implements OnInit {
     });
   }
 
-  goToProducts(): void { this.router.navigate(['admin/product-control']); }
-  goToStaff(): void { this.router.navigate(['admin/staff']); }
-  goToLogin(): void { this.router.navigate(['admin/login']); }
+  goToProducts(): void {
+    this.router.navigate(['admin/product-control']);
+  }
+
+  goToStaff(): void {
+    this.router.navigate(['admin/staff']);
+  }
+
+  goToLogin(): void {
+    this.router.navigate(['admin/login']);
+  }
 }
