@@ -20,9 +20,9 @@
 <main class="page menu-page">
   <div *ngIf="locationName" class="alert location-ok" role="status">{{ en ? "Ordering for" : "Sipariş konumu" }}: <strong>{{ locationName }}</strong></div>
   <div *ngIf="locationError" class="alert alert-error location-error" role="alert">{{ locationError }}
-    <button *ngIf="locationState === 'unverified'" type="button" class="ui-btn ui-btn--secondary" (click)="resolveLocation()">{{ en ? 'Try again' : 'Tekrar dene' }}</button>
+    <button *ngIf="locationState === 'unverified' || locationState === 'sessionExpired'" type="button" class="ui-btn ui-btn--secondary" (click)="resolveLocation()">{{ en ? 'Try again' : 'Tekrar dene' }}</button>
   </div>
-  <div *ngIf="hasNoLocation" class="alert location-missing" role="status">{{ en ? "No umbrella QR detected. You can browse the menu, but orders will not be linked to an umbrella. Scan the QR code on your umbrella to order." : "Şemsiye QR kodu algılanmadı. Menüye göz atabilirsiniz ancak siparişiniz bir şemsiyeye bağlanmaz. Sipariş vermek için şemsiyenizdeki QR kodu okutun." }}</div>
+  <div *ngIf="hasNoLocation" class="alert location-missing" role="status">{{ en ? "No umbrella QR detected. You can browse the menu, but you must scan the QR code on your umbrella before placing an order." : "Şemsiye QR kodu algılanmadı. Menüye göz atabilirsiniz ancak sipariş verebilmek için şemsiyenizdeki QR kodu okutmanız gerekir." }}</div>
   <div *ngIf="isResolvingLocation" class="alert alert--loading" role="status">{{ en ? "Checking QR code…" : "QR kod kontrol ediliyor…" }}</div>
   <div class="page-head">
     <div>
