@@ -161,7 +161,7 @@ describe('BeachMenuComponent', () => {
       setup({ spot: 'opaque-qr' }, httpError(500));
       fixture.detectChanges();
       expect(component.locationState).toBe('unverified');
-      expect(fixture.nativeElement.querySelector('.location-error').textContent).toContain('doğrulanamadı');
+      expect(fixture.nativeElement.querySelector('.location-error').textContent).toContain('oluşturulamadı');
       expect(component.canSubmit).toBeFalse();
       orderService.resolveLocation.and.returnValue(of({ id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' }));
       fixture.nativeElement.querySelector('.location-error button').click();
