@@ -89,6 +89,10 @@ export class AdminOrdersComponent implements OnInit {
     this.router.navigate(['admin/product-control']);
   }
 
+  goToStaff(): void {
+    this.router.navigate(['admin/staff']);
+  }
+
   goToLogin(): void {
     this.router.navigate(['admin/login']);
   }

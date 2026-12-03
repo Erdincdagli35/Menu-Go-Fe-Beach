@@ -1,0 +1,28 @@
+export type StaffRole = 'MANAGER' | 'WAITER' | 'KITCHEN' | 'BAR';
+
+export interface StaffMember {
+  id: number;
+  username: string;
+  displayName: string;
+  active: boolean;
+  locationId: number;
+  locationName: string;
+  role: StaffRole;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateStaffRequest {
+  username: string;
+  password: string;
+  displayName: string;
+  locationId: number;
+  role: StaffRole;
+}
+
+export interface UpdateStaffRequest {
+  displayName: string;
+  active: boolean;
+}
+
+export const STAFF_ROLES: StaffRole[] = ['MANAGER', 'WAITER', 'KITCHEN', 'BAR'];
