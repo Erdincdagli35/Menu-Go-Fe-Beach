@@ -50,11 +50,11 @@
         <span class="status" [class.status-inactive]="!member.active">{{ member.active ? 'Aktif' : 'Pasif' }}</span>
       </div>
       <div class="staff-edit">
-        <div class="field"><label [for]="'display-' + member.id">Görünen ad</label><input class="control" [id]="'display-' + member.id" [name]="'display-' + member.id" [(ngModel)]="editingNames[member.id]" /></div>
+        <div class="field"><label [attr.for]="'display-' + member.id">Görünen ad</label><input class="control" [id]="'display-' + member.id" [name]="'display-' + member.id" [(ngModel)]="editingNames[member.id]" /></div>
         <button type="button" class="ui-btn ui-btn--secondary" (click)="saveDisplayName(member)" [disabled]="!member.active">Adı Kaydet</button>
       </div>
       <div class="staff-role">
-        <div class="field"><label [for]="'role-' + member.id">Bu lokasyondaki rol</label><select class="control" [id]="'role-' + member.id" [name]="'role-' + member.id" [(ngModel)]="selectedRoles[member.id]" [disabled]="!member.active"><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
+        <div class="field"><label [attr.for]="'role-' + member.id">Bu lokasyondaki rol</label><select class="control" [id]="'role-' + member.id" [name]="'role-' + member.id" [(ngModel)]="selectedRoles[member.id]" [disabled]="!member.active"><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
         <button type="button" class="ui-btn ui-btn--secondary" (click)="changeRole(member)" [disabled]="!member.active">Rolü Kaydet</button>
       </div>
       <div class="staff-actions"><button type="button" class="ui-btn ui-btn--danger" (click)="deactivate(member)" [disabled]="!member.active">Pasife Al</button></div>
