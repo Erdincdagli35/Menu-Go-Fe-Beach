@@ -38,6 +38,7 @@ export class AdminProductControlComponent {
   }
   addItem(): void { this.router.navigate(['menu/create']); }
   goToOrders(): void { this.router.navigate(['admin/orders']); }
+  goToStaff(): void { this.router.navigate(['admin/staff']); }
   goToMenu(): void { this.router.navigate(['menu/beach']); }
   editItem(id: number): void { this.router.navigate(['menu/edit', id]); }
   deleteItem(id: number): void {
