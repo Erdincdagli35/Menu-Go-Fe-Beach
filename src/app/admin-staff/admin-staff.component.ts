@@ -87,9 +87,9 @@ export class AdminStaffComponent implements OnInit {
       next: () => {
         this.saving = false;
         this.formVisible = false;
-        this.successMessage = 'Personel oluşturuldu.';
         this.newStaff.password = '';
         this.loadStaff();
+        this.successMessage = 'Personel oluşturuldu.';
       },
       error: err => {
         this.saving = false;
