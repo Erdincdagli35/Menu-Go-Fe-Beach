@@ -7,7 +7,7 @@ describe('StaffManagementService', () => {
   let service: StaffManagementService;
   let httpMock: HttpTestingController;
   const staffUrl = 'https://menu-go-be-beach-test.up.railway.app/api/admin/staff';
-  const authUrl = 'https://menu-go-beach-test.up.railway.app/api/auth';
+  const authUrl = 'https://menu-go-be-beach-test.up.railway.app/api/auth';
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
