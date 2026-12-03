@@ -20,10 +20,10 @@ describe('BeachMenuComponent', () => {
     { id: 2, name: 'Tea', description: '', price: 20, category: BeachCategory.HotDrinks }
   ];
 
-  function setup(query: Record<string, string> = { table: 'T-12' }, resolve$: Observable<any> = of({ id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' })) {
+  function setup(query: Record<string, string> = { spot: 'opaque-qr' }, resolve$: Observable<any> = of({ id: 4, displayName: 'Şemsiye 01', locationType: 'UMBRELLA' })) {
     menuService = jasmine.createSpyObj<MenuService>('MenuService', ['getBeachMenuList']);
     menuService.getBeachMenuList.and.returnValue(of(products));
-    orderService = jasmine.createSpyObj<OrderService>('OrderService', ['create', 'resolveLocation']);
+    orderService = jasmine.createSpyObj<OrderService>('OrderService', ['create', 'resolveLocation', 'clearCustomerSession']);
     orderService.resolveLocation.and.returnValue(resolve$);
     TestBed.configureTestingModule({
       declarations: [BeachMenuComponent],
@@ -105,15 +105,13 @@ describe('BeachMenuComponent', () => {
 
   it('submits without any table query parameter and shows no table warning', () => {
     setup({});
-    orderService.create.and.returnValue(of({ id: 3 } as any));
     component.addToCart(products[0]);
     fixture.detectChanges();
-    expect(component.canSubmit).toBeTrue();
-    expect(fixture.nativeElement.querySelector('.table-missing')).toBeNull();
-    expect(fixture.nativeElement.textContent).not.toContain('Masa bilgisi');
-    expect(fixture.nativeElement.querySelector('.submit-order').disabled).toBeFalse();
+    expect(component.canSubmit).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.location-missing')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.submit-order').disabled).toBeTrue();
     component.submitOrder();
-    expect('tableCode' in orderService.create.calls.mostRecent().args[0]).toBeFalse();
+    expect(orderService.create).not.toHaveBeenCalled();
   });
 
   describe('umbrella QR context', () => {
@@ -141,7 +139,7 @@ describe('BeachMenuComponent', () => {
       component.submitOrder();
       fixture.detectChanges();
       expect(orderService.create).toHaveBeenCalledOnceWith({
-        lang: 'TR', locationToken: 'opaque-qr', items: [{ productId: 1, quantity: 1 }]
+        lang: 'TR', items: [{ productId: 1, quantity: 1 }]
       });
       expect(fixture.nativeElement.querySelector('.order-success').textContent).toContain('Şemsiye 01');
       expect(component.cart.lines.length).toBe(0);
@@ -190,6 +188,21 @@ describe('BeachMenuComponent', () => {
       expect(component.cart.lines.length).toBe(1);
       expect(component.isSubmitting).toBeFalse();
       expect(fixture.nativeElement.querySelector('.location-error')).toBeTruthy();
+    });
+
+    it('clears an unauthorized customer session, keeps the cart and allows a fresh session retry', () => {
+      setup({ spot: 'opaque-qr' });
+      orderService.create.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+      component.addToCart(products[0]);
+      component.submitOrder();
+      fixture.detectChanges();
+      expect(orderService.clearCustomerSession).toHaveBeenCalled();
+      expect(component.locationState).toBe('sessionExpired');
+      expect(component.cart.lines.length).toBe(1);
+      expect(component.isSubmitting).toBeFalse();
+      expect(fixture.nativeElement.querySelector('.location-error button')).toBeTruthy();
+      component.resolveLocation();
+      expect(orderService.resolveLocation).toHaveBeenCalledTimes(2);
     });
 
     it('does not submit while the QR is still being checked', () => {
