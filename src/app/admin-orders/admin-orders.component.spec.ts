@@ -42,7 +42,7 @@ describe('AdminOrdersComponent', () => {
   }
 
   it('loads the notification inbox and unread count', () => {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
     service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' }));
     service.list.and.returnValue(of(page([])));
     service.listPreparation.and.returnValue(of({ content: [] }));
