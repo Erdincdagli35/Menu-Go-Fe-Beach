@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CreateStaffRequest, STAFF_ROLES, StaffMember, StaffRole } from '../model/staff-management.model';
+import { LocationResolution } from '../model/order';
 import { StaffManagementService } from '../service/staff-management.service';
 
 @Component({
@@ -9,7 +10,9 @@ import { StaffManagementService } from '../service/staff-management.service';
 })
 export class AdminStaffComponent implements OnInit {
   readonly roles = STAFF_ROLES;
+  locations: LocationResolution[] = [];
   locationId: number | null = null;
+  locationsLoading = false;
   staff: StaffMember[] = [];
   loading = false;
   saving = false;
@@ -30,7 +33,27 @@ export class AdminStaffComponent implements OnInit {
 
   constructor(private staffService: StaffManagementService) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void { this.loadLocations(); }
+
+  loadLocations(): void {
+    this.locationsLoading = true;
+    this.staffService.listLocations().subscribe({
+      next: locations => {
+        this.locations = locations;
+        this.locationsLoading = false;
+        if (!this.locationId && locations.length) this.locationId = locations[0].id;
+        if (this.locationId) this.loadStaff();
+      },
+      error: err => { this.locationsLoading = false; this.errorMessage = this.describeError(err); }
+    });
+  }
+
+  onLocationChange(value: string): void {
+    const id = Number(value);
+    this.locationId = Number.isInteger(id) && id > 0 ? id : null;
+    this.staff = [];
+    if (this.locationId) this.loadStaff();
+  }
 
   loadStaff(): void {
     if (!this.locationId || !Number.isInteger(this.locationId) || this.locationId <= 0) {
