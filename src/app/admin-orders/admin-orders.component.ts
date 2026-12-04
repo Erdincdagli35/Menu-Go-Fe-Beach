@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { Order, ORDER_STATUSES, ORDER_TRANSITIONS, OrderStatus } from '../model/order';
+import { Order, ORDER_STATUSES, ORDER_TRANSITIONS, OrderStatus, PreparationTask, PreparationStation, PreparationTaskStatus } from '../model/order';
 import { describeOrderError, OrderService } from '../service/order-service';
 
 @Component({
@@ -22,6 +22,10 @@ export class AdminOrdersComponent implements OnInit {
   updatingId: number | null = null;
   updateError = '';
   unauthorized = false;
+  activeView: 'ORDERS' | PreparationStation = 'ORDERS';
+  preparationTasks: PreparationTask[] = [];
+  preparationUpdatingId: number | null = null;
+  preparationStatuses: PreparationTaskStatus[] = ['NEW', 'PREPARING', 'READY', 'CANCELLED'];
 
   constructor(private orderService: OrderService, private router: Router) {}
 
@@ -30,6 +34,10 @@ export class AdminOrdersComponent implements OnInit {
   }
 
   load(): void {
+    if (this.activeView !== 'ORDERS') {
+      this.loadPreparation();
+      return;
+    }
     this.isLoading = true;
     this.errorMessage = '';
     this.unauthorized = false;
@@ -58,6 +66,57 @@ export class AdminOrdersComponent implements OnInit {
     if (page < 0 || (this.totalPages > 0 && page >= this.totalPages) || page === this.page) { return; }
     this.page = page;
     this.load();
+  }
+
+  setView(view: 'ORDERS' | PreparationStation): void {
+    if (this.activeView === view) return;
+    this.activeView = view;
+    this.page = 0;
+    this.errorMessage = '';
+    this.updateError = '';
+    this.load();
+  }
+
+  loadPreparation(): void {
+    const station = this.activeView as PreparationStation;
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.unauthorized = false;
+    this.orderService.listPreparation(station).subscribe({
+      next: res => {
+        this.preparationTasks = res.content;
+        this.isLoading = false;
+      },
+      error: err => {
+        this.unauthorized = err?.status === 401 || err?.status === 403;
+        this.errorMessage = describeOrderError(err);
+        this.preparationTasks = [];
+        this.isLoading = false;
+      }
+    });
+  }
+
+  allowedPreparationTransitions(task: PreparationTask): PreparationTaskStatus[] {
+    if (task.status === 'NEW') return ['PREPARING', 'CANCELLED'];
+    if (task.status === 'PREPARING') return ['READY', 'CANCELLED'];
+    return [];
+  }
+
+  changePreparationStatus(task: PreparationTask, status: PreparationTaskStatus): void {
+    if (this.preparationUpdatingId !== null || !this.allowedPreparationTransitions(task).includes(status)) return;
+    this.preparationUpdatingId = task.orderId;
+    this.updateError = '';
+    this.orderService.updatePreparationStatus(task.orderId, task.station, status).subscribe({
+      next: () => {
+        this.preparationUpdatingId = null;
+        this.loadPreparation();
+      },
+      error: err => {
+        this.preparationUpdatingId = null;
+        this.updateError = `Sipariş #${task.orderId}: ${describeOrderError(err)}`;
+        if (err?.status === 409) this.loadPreparation();
+      }
+    });
   }
 
   allowedTransitions(order: Order): OrderStatus[] {
