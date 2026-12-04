@@ -80,3 +80,21 @@ export interface ApiError {
 export interface LocationResolution { id: number; displayName: string; locationType: string; }
 export interface CustomerSessionResponse { sessionToken: string; location: LocationResolution; }
 export interface TrackedOrder { id: number; status: OrderStatus; createdAt: string; updatedAt: string; }
+
+
+export interface OrderNotification {
+  id: number;
+  eventType: string;
+  orderId: number;
+  locationId?: number | null;
+  preparationStation?: PreparationStation | null;
+  status: string;
+  summary: string;
+  createdAt: string;
+  readAt?: string | null;
+}
+
+export interface NotificationInbox {
+  content: OrderNotification[];
+  unreadCount: number;
+}
