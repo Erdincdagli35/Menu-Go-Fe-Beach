@@ -22,8 +22,10 @@ describe('AdminOrdersComponent', () => {
     ({ content, page: 0, size: 20, totalElements: content.length, totalPages });
 
   function setup(listResult = of(page([order(1, 'NEW'), order(2, 'DELIVERED')]))) {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['list', 'updateStatus']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['list', 'updateStatus', 'listNotifications', 'markNotificationRead']);
     service.list.and.returnValue(listResult);
+    service.listNotifications.and.returnValue(of({ content: [], unreadCount: 0 }));
+    service.markNotificationRead.and.returnValue(of(void 0));
     TestBed.configureTestingModule({
       declarations: [AdminOrdersComponent],
       imports: [FormsModule],
@@ -36,6 +38,26 @@ describe('AdminOrdersComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  it('loads the notification inbox and unread count', () => {
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['list', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service.list.and.returnValue(of(page([])));
+    service.listNotifications.and.returnValue(of({ content: [{
+      id: 8, eventType: 'ORDER_ACCEPTED', orderId: 42, preparationStation: 'BAR',
+      status: 'NEW', summary: 'Yeni sipariş #42 · Bar', createdAt: '2026-12-04T10:00:00Z', readAt: null
+    }], unreadCount: 1 }));
+    TestBed.configureTestingModule({
+      declarations: [AdminOrdersComponent], imports: [FormsModule],
+      providers: [{ provide: OrderService, useValue: service },
+        { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) }]
+    });
+    fixture = TestBed.createComponent(AdminOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.unreadNotificationCount).toBe(1);
+    expect(fixture.nativeElement.textContent).toContain('Yeni sipariş #42 · Bar');
+    component.ngOnDestroy();
+  });
 
   it('lists orders with table, items, total, note and status', () => {
     setup();

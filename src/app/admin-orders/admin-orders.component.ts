@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { interval, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 
-import { Order, ORDER_STATUSES, ORDER_TRANSITIONS, OrderStatus, PreparationTask, PreparationStation, PreparationTaskStatus } from '../model/order';
+import { Order, ORDER_STATUSES, ORDER_TRANSITIONS, OrderStatus, PreparationTask, PreparationStation, PreparationTaskStatus, OrderNotification } from '../model/order';
 import { describeOrderError, OrderService } from '../service/order-service';
 
 @Component({
@@ -9,7 +10,7 @@ import { describeOrderError, OrderService } from '../service/order-service';
   templateUrl: './admin-orders.component.html',
   styleUrls: ['./admin-orders.component.css']
 })
-export class AdminOrdersComponent implements OnInit {
+export class AdminOrdersComponent implements OnInit, OnDestroy {
   orders: Order[] = [];
   statuses = ORDER_STATUSES;
   statusFilter: OrderStatus | '' = '';
@@ -27,11 +28,50 @@ export class AdminOrdersComponent implements OnInit {
   preparationUpdatingId: number | null = null;
   preparationStatuses: PreparationTaskStatus[] = ['NEW', 'PREPARING', 'READY', 'CANCELLED'];
   preparationStatusFilter: PreparationTaskStatus | '' = '';
+  notifications: OrderNotification[] = [];
+  unreadNotificationCount = 0;
+  notificationError = '';
+  notificationLoading = false;
+  private notificationPoll?: Subscription;
 
   constructor(private orderService: OrderService, private router: Router) {}
 
   ngOnInit(): void {
     this.load();
+    this.loadNotifications();
+    this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
+  }
+
+  ngOnDestroy(): void {
+    this.notificationPoll?.unsubscribe();
+  }
+
+  loadNotifications(silent = false): void {
+    if (!silent) this.notificationLoading = true;
+    this.orderService.listNotifications(30).subscribe({
+      next: response => {
+        this.notifications = response.content;
+        this.unreadNotificationCount = response.unreadCount;
+        this.notificationError = '';
+        this.notificationLoading = false;
+      },
+      error: err => {
+        if (!silent) this.notificationError = describeOrderError(err);
+        this.notificationLoading = false;
+      }
+    });
+  }
+
+  markNotificationRead(notification: OrderNotification): void {
+    if (notification.readAt) return;
+    this.orderService.markNotificationRead(notification.id).subscribe({
+      next: () => {
+        const readAt = new Date().toISOString();
+        this.notifications = this.notifications.map(item => item.id === notification.id ? { ...item, readAt } : item);
+        this.unreadNotificationCount = Math.max(0, this.unreadNotificationCount - 1);
+      },
+      error: err => this.notificationError = describeOrderError(err)
+    });
   }
 
   load(): void {

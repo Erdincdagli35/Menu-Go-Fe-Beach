@@ -31,6 +31,28 @@
   </div>
 
 
+  <section class="notification-panel" aria-labelledby="notification-title">
+    <div class="notification-heading">
+      <div><h2 id="notification-title">Bildirimler</h2><span class="notification-count">{{ unreadNotificationCount }} okunmamış</span></div>
+      <button type="button" class="refresh-queue" (click)="loadNotifications()" [disabled]="notificationLoading">
+        {{ notificationLoading ? 'Yükleniyor...' : 'Yenile' }}
+      </button>
+    </div>
+    <p *ngIf="notificationError" class="notification-error" role="alert">{{ notificationError }}</p>
+    <p *ngIf="!notificationLoading && !notificationError && notifications.length === 0" class="notification-empty">Henüz bildirim yok.</p>
+    <ul class="notification-list" *ngIf="notifications.length">
+      <li *ngFor="let notification of notifications" [class.is-unread]="!notification.readAt">
+        <div class="notification-copy">
+          <strong>{{ notification.summary }}</strong>
+          <time [attr.datetime]="notification.createdAt">{{ notification.createdAt | date:'dd.MM.yyyy HH:mm' }}</time>
+        </div>
+        <button type="button" class="notification-read" *ngIf="!notification.readAt"
+                (click)="markNotificationRead(notification)">Okundu</button>
+        <span class="notification-read-label" *ngIf="notification.readAt">Okundu</span>
+      </li>
+    </ul>
+  </section>
+
   <nav class="queue-tabs" aria-label="Sipariş hazırlık birimleri">
     <button type="button" [class.active]="activeView === 'ORDERS'" [attr.aria-pressed]="activeView === 'ORDERS'" (click)="setView('ORDERS')">Tüm Siparişler</button>
     <button type="button" [class.active]="activeView === 'BAR'" [attr.aria-pressed]="activeView === 'BAR'" (click)="setView('BAR')">Bar Kuyruğu</button>
