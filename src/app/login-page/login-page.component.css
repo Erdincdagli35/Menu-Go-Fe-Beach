@@ -11,3 +11,14 @@ form { text-align: left; }
 
 .notice { margin: 0 0 var(--s-3); padding: var(--s-3); border: 1px solid #d97706; border-radius: var(--r-md); background: #fff7ed; color: #9a3412; font-size: .9rem; line-height: 1.45; }
 .login-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+
+.login-mode-switch {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.login-mode-switch .ui-btn {
+  flex: 1;
+}

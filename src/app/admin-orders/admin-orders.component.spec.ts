@@ -22,8 +22,10 @@ describe('AdminOrdersComponent', () => {
     ({ content, page: 0, size: 20, totalElements: content.length, totalPages });
 
   function setup(listResult = of(page([order(1, 'NEW'), order(2, 'DELIVERED')]))) {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['list', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' as const }));
     service.list.and.returnValue(listResult);
+    service.listPreparation.and.returnValue(of({ content: [] }));
     service.listNotifications.and.returnValue(of({ content: [], unreadCount: 0 }));
     service.markNotificationRead.and.returnValue(of(void 0));
     TestBed.configureTestingModule({
@@ -40,8 +42,10 @@ describe('AdminOrdersComponent', () => {
   }
 
   it('loads the notification inbox and unread count', () => {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['list', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' }));
     service.list.and.returnValue(of(page([])));
+    service.listPreparation.and.returnValue(of({ content: [] }));
     service.listNotifications.and.returnValue(of({ content: [{
       id: 8, eventType: 'ORDER_ACCEPTED', orderId: 42, preparationStation: 'BAR',
       status: 'NEW', summary: 'Yeni sipariş #42 · Bar', createdAt: '2026-12-04T10:00:00Z', readAt: null
@@ -57,6 +61,42 @@ describe('AdminOrdersComponent', () => {
     expect(component.unreadNotificationCount).toBe(1);
     expect(fixture.nativeElement.textContent).toContain('Yeni sipariş #42 · Bar');
     component.ngOnDestroy();
+  });
+
+  it('locks a kitchen staff session to its own preparation queue', () => {
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service.getCurrentUser.and.returnValue(of({
+      authenticated: true, username: 'kitchen.user', displayName: 'Kitchen User',
+      role: 'KITCHEN' as const, locationId: 7, locationName: 'Şemsiye 07'
+    }));
+    service.list.and.returnValue(of(page([])));
+    service.listPreparation.and.returnValue(of({ content: [] }));
+    service.listNotifications.and.returnValue(of({ content: [], unreadCount: 0 }));
+    TestBed.configureTestingModule({
+      declarations: [AdminOrdersComponent], imports: [FormsModule],
+      providers: [{ provide: OrderService, useValue: service },
+        { provide: Router, useValue: jasmine.createSpyObj<Router>('Router', ['navigate']) }]
+    });
+    fixture = TestBed.createComponent(AdminOrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.activeView).toBe('KITCHEN');
+    expect(service.listPreparation).toHaveBeenCalledWith('KITCHEN', null);
+    expect(service.list).not.toHaveBeenCalled();
+    component.setView('BAR');
+    expect(component.activeView).toBe('KITCHEN');
+    expect(fixture.nativeElement.textContent).toContain('Mutfak Görevleri');
+    component.ngOnDestroy();
+  });
+
+  it('waiter can only transition a ready order to delivered', () => {
+    setup();
+    component.isAdmin = false;
+    component.isStaff = true;
+    component.currentUser = { authenticated: true, username: 'waiter.user', role: 'WAITER' };
+    expect(component.allowedTransitions(order(1, 'READY'))).toEqual(['DELIVERED']);
+    expect(component.allowedTransitions(order(1, 'NEW'))).toEqual([]);
   });
 
   it('lists orders with table, items, total, note and status', () => {
