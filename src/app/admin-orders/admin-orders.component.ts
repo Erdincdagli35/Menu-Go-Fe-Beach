@@ -3,7 +3,7 @@ import { interval, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 
 import { Order, ORDER_STATUSES, ORDER_TRANSITIONS, OrderStatus, PreparationTask, PreparationStation, PreparationTaskStatus, OrderNotification } from '../model/order';
-import { describeOrderError, OrderService } from '../service/order-service';
+import { CurrentUser, describeOrderError, OrderService } from '../service/order-service';
 
 @Component({
   selector: 'app-admin-orders',
@@ -11,6 +11,9 @@ import { describeOrderError, OrderService } from '../service/order-service';
   styleUrls: ['./admin-orders.component.css']
 })
 export class AdminOrdersComponent implements OnInit, OnDestroy {
+  currentUser: CurrentUser | null = null;
+  isAdmin = false;
+  isStaff = false;
   orders: Order[] = [];
   statuses = ORDER_STATUSES;
   statusFilter: OrderStatus | '' = '';
@@ -37,9 +40,26 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   constructor(private orderService: OrderService, private router: Router) {}
 
   ngOnInit(): void {
-    this.load();
-    this.loadNotifications();
-    this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
+    this.isLoading = true;
+    this.orderService.getCurrentUser().subscribe({
+      next: user => {
+        this.currentUser = user;
+        this.isAdmin = user.role === 'ADMIN';
+        this.isStaff = !this.isAdmin;
+        if (user.role === 'BAR' || user.role === 'KITCHEN') this.activeView = user.role;
+        if (user.role === 'WAITER') this.statusFilter = 'READY';
+        this.load();
+        if (this.isAdmin) {
+          this.loadNotifications();
+          this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
+        }
+      },
+      error: err => {
+        this.isLoading = false;
+        this.unauthorized = err?.status === 401 || err?.status === 403;
+        this.errorMessage = describeOrderError(err);
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -47,6 +67,7 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   loadNotifications(silent = false): void {
+    if (!this.isAdmin) return;
     if (!silent) this.notificationLoading = true;
     this.orderService.listNotifications(30).subscribe({
       next: response => {
@@ -110,6 +131,12 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   setView(view: 'ORDERS' | PreparationStation): void {
+    if (this.isStaff) {
+      const role = this.currentUser?.role;
+      if (role === 'BAR' && view !== 'BAR') return;
+      if (role === 'KITCHEN' && view !== 'KITCHEN') return;
+      if (role === 'WAITER' && view !== 'ORDERS') return;
+    }
     if (this.activeView === view) return;
     this.activeView = view;
     this.page = 0;
@@ -161,7 +188,9 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   allowedTransitions(order: Order): OrderStatus[] {
-    return ORDER_TRANSITIONS[order.status] ?? [];
+    if (this.isAdmin) return ORDER_TRANSITIONS[order.status] ?? [];
+    if (this.currentUser?.role === 'WAITER' && order.status === 'READY') return ['DELIVERED'];
+    return [];
   }
 
   changeStatus(order: Order, status: OrderStatus): void {
