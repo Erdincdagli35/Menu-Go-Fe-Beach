@@ -9,7 +9,7 @@
 .location-panel, .create-panel { padding:var(--s-4); }
 .location-panel label, .field label { display:block; margin-bottom:var(--s-1); font-weight:600; }
 .location-controls { display:flex; gap:var(--s-2); }
-.location-controls .control { max-width:180px; }
+.location-controls .control { flex:1; max-width:420px; min-width:0; }
 .hint, .field small { display:block; color:var(--ink-muted); font-size:.8125rem; margin-top:var(--s-2); }
 .section-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); margin-bottom:var(--s-3); }
 .section-heading h2 { margin:0; font-size:1.2rem; }
