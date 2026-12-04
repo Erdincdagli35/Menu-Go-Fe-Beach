@@ -55,6 +55,7 @@
           <div class="product-card__text">
             <h2 class="item-name">{{ item.name }}</h2>
             <p class="item-description" *ngIf="item.description">{{ item.description }}</p>
+            <small class="item-unit" *ngIf="item.unitLabel">{{ en ? "Unit" : "Birim" }}: {{ item.unitLabel }}</small>
           </div>
           <div class="product-card__foot">
             <span class="price item-price">{{ item.price !== null ? (item.price | number:'1.0-0') + ' ₺' : '' }}</span>
@@ -79,7 +80,7 @@
       <div *ngIf="cart.lines.length === 0" class="no-items cart-empty">{{ en ? 'Your cart is empty.' : 'Sepetiniz boş.' }}</div>
       <ul *ngIf="cart.lines.length > 0" class="cart-lines">
         <li *ngFor="let line of cart.lines" class="cart-line">
-          <span class="cart-line__name">{{ line.name }}</span>
+          <span class="cart-line__name">{{ line.name }}<small class="cart-line__unit" *ngIf="line.unitLabel"> · {{ line.unitLabel }}</small></span>
           <span class="price cart-line__price">{{ cart.lineTotal(line) | number:'1.0-2' }} ₺</span>
           <div class="cart-qty">
             <button type="button" (click)="cart.decrement(line.productId)" [attr.aria-label]="(en ? 'Decrease ' : 'Azalt: ') + line.name">−</button>

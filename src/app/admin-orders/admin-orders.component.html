@@ -72,7 +72,7 @@
       <div class="order-time">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</div>
       <ul class="order-items">
         <li *ngFor="let item of order.items">
-          <span>{{ item.quantity }} × {{ item.productName }}</span>
+          <span>{{ item.quantity }} × {{ item.productName }}<small *ngIf="item.unitLabel" class="station-tag"> · {{ item.unitLabel }}</small></span>
           <span class="price item-price">{{ item.lineTotal | number:'1.0-2' }} ₺</span>
         </li>
       </ul>
@@ -98,7 +98,7 @@
       <div class="order-time">{{ task.createdAt | date:'dd.MM.yyyy HH:mm' }} · {{ task.station === 'BAR' ? 'Bar' : 'Mutfak' }}</div>
       <ul class="order-items">
         <li *ngFor="let item of task.items">
-          <span>{{ item.quantity }} × {{ item.productName }} <small class="station-tag">{{ task.station === 'BAR' ? 'Bar' : 'Mutfak' }}</small></span>
+          <span>{{ item.quantity }} × {{ item.productName }} <small *ngIf="item.unitLabel" class="station-tag"> · {{ item.unitLabel }}</small><small class="station-tag">{{ task.station === 'BAR' ? 'Bar' : 'Mutfak' }}</small></span>
         </li>
       </ul>
       <div *ngIf="task.note" class="order-note">Not: {{ task.note }}</div>

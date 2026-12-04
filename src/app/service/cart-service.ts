@@ -6,6 +6,7 @@ import { MAX_LINES, MAX_QUANTITY } from '../model/order';
 export interface CartLine {
   productId: number;
   name: string;
+  unitLabel?: string | null;
   unitPrice: number;
   quantity: number;
 }
@@ -37,7 +38,7 @@ export class CartService {
   }
 
   /** Returns false when the line or quantity limit prevents adding. */
-  add(product: { id: number; name: string; price: number }): boolean {
+  add(product: { id: number; name: string; price: number; unitLabel?: string | null }): boolean {
     const existing = this.lines.find(l => l.productId === product.id);
     if (existing) {
       if (existing.quantity >= MAX_QUANTITY) { return false; }
@@ -45,7 +46,7 @@ export class CartService {
       return true;
     }
     if (this.lines.length >= MAX_LINES) { return false; }
-    this.emit([...this.lines, { productId: product.id, name: product.name, unitPrice: product.price ?? 0, quantity: 1 }]);
+    this.emit([...this.lines, { productId: product.id, name: product.name, unitLabel: product.unitLabel ?? null, unitPrice: product.price ?? 0, quantity: 1 }]);
     return true;
   }
 

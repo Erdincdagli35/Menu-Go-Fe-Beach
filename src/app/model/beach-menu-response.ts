@@ -8,4 +8,5 @@ export interface BeachMenuResponse {
   category: BeachCategory;
   imageUrl?: string | null;
   preparationStation?: 'BAR' | 'KITCHEN';
+  unitLabel?: string | null;
 }
