@@ -49,10 +49,9 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
         if (user.role === 'BAR' || user.role === 'KITCHEN') this.activeView = user.role;
         if (user.role === 'WAITER') this.statusFilter = 'READY';
         this.load();
-        if (this.isAdmin) {
-          this.loadNotifications();
-          this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
-        }
+        // The backend applies role/location/station scoping and principal-specific read state.
+        this.loadNotifications();
+        this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
       },
       error: err => {
         this.isLoading = false;
@@ -67,7 +66,6 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   loadNotifications(silent = false): void {
-    if (!this.isAdmin) return;
     if (!silent) this.notificationLoading = true;
     this.orderService.listNotifications(30).subscribe({
       next: response => {
