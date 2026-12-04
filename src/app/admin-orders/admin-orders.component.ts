@@ -26,6 +26,7 @@ export class AdminOrdersComponent implements OnInit {
   preparationTasks: PreparationTask[] = [];
   preparationUpdatingId: number | null = null;
   preparationStatuses: PreparationTaskStatus[] = ['NEW', 'PREPARING', 'READY', 'CANCELLED'];
+  preparationStatusFilter: PreparationTaskStatus | '' = '';
 
   constructor(private orderService: OrderService, private router: Router) {}
 
@@ -82,7 +83,7 @@ export class AdminOrdersComponent implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.unauthorized = false;
-    this.orderService.listPreparation(station).subscribe({
+    this.orderService.listPreparation(station, this.preparationStatusFilter || null).subscribe({
       next: res => {
         this.preparationTasks = res.content;
         this.isLoading = false;
