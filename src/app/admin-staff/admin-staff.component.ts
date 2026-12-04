@@ -9,8 +9,11 @@ import { StaffManagementService } from '../service/staff-management.service';
   styleUrls: ['./admin-staff.component.css']
 })
 export class AdminStaffComponent implements OnInit {
-  readonly roles = STAFF_ROLES;
   currentUser: AuthProfile | null = null;
+
+  get roles(): StaffRole[] {
+    return this.isManager ? STAFF_ROLES.filter(role => role !== 'MANAGER') : STAFF_ROLES;
+  }
 
   get isAdmin(): boolean { return this.currentUser?.role === 'ADMIN'; }
   get isManager(): boolean { return this.currentUser?.role === 'MANAGER'; }
