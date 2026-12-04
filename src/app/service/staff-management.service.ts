@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, switchMap } from 'rxjs';
 
 import { CreateStaffRequest, StaffMember, StaffRole, UpdateStaffRequest } from '../model/staff-management.model';
+import { LocationResolution } from '../model/order';
 
 interface CsrfResponse {
   token: string;
@@ -15,6 +16,10 @@ export class StaffManagementService {
   private readonly authURL = `${this.apiURL}/auth`;
 
   constructor(private http: HttpClient) {}
+
+  listLocations(): Observable<LocationResolution[]> {
+    return this.http.get<LocationResolution[]>(`${this.apiURL}/admin/locations`, { withCredentials: true });
+  }
 
   list(locationId: number): Observable<StaffMember[]> {
     const params = new HttpParams().set('locationId', locationId);
