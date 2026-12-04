@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular
 import { Injectable } from '@angular/core';
 import { Observable, map, switchMap } from 'rxjs';
 
-import { CreateOrderRequest, CustomerSessionResponse, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder, PreparationQueue, PreparationStation, PreparationTaskStatus, PreparationTask } from '../model/order';
+import { CreateOrderRequest, CustomerSessionResponse, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder, PreparationQueue, PreparationStation, PreparationTaskStatus, PreparationTask, NotificationInbox } from '../model/order';
 
 interface CsrfResponse {
   token: string;
@@ -74,6 +74,17 @@ export class OrderService {
       switchMap(headers => this.http.put<Order>(
         `${this.orderURL}/${id}/status`, { status }, { headers, withCredentials: true }
       ))
+    );
+  }
+
+  listNotifications(limit = 30): Observable<NotificationInbox> {
+    const params = new HttpParams().set('limit', limit);
+    return this.http.get<NotificationInbox>(`${this.apiURL}/admin/notifications`, { params, withCredentials: true });
+  }
+
+  markNotificationRead(id: number): Observable<void> {
+    return this.csrfHeaders().pipe(
+      switchMap(headers => this.http.post<void>(`${this.apiURL}/admin/notifications/${id}/read`, {}, { headers, withCredentials: true }))
     );
   }
 
