@@ -12,8 +12,10 @@ describe('AdminStaffComponent', () => {
 
   beforeEach(async () => {
     staffService = jasmine.createSpyObj<StaffManagementService>(
-      'StaffManagementService', ['list', 'create', 'update', 'assignRole', 'deactivate']
+      'StaffManagementService', ['currentUser', 'listLocations', 'list', 'create', 'update', 'assignRole', 'deactivate']
     );
+    staffService.currentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' }));
+    staffService.listLocations.and.returnValue(of([]));
     staffService.list.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
