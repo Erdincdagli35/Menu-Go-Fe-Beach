@@ -23,7 +23,7 @@ describe('AdminOrdersComponent', () => {
 
   function setup(listResult = of(page([order(1, 'NEW'), order(2, 'DELIVERED')]))) {
     service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
-    service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' }));
+    service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' as const }));
     service.list.and.returnValue(listResult);
     service.listPreparation.and.returnValue(of({ content: [] }));
     service.listNotifications.and.returnValue(of({ content: [], unreadCount: 0 }));
@@ -67,7 +67,7 @@ describe('AdminOrdersComponent', () => {
     service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
     service.getCurrentUser.and.returnValue(of({
       authenticated: true, username: 'kitchen.user', displayName: 'Kitchen User',
-      role: 'KITCHEN', locationId: 7, locationName: 'Şemsiye 07'
+      role: 'KITCHEN' as const, locationId: 7, locationName: 'Şemsiye 07'
     }));
     service.list.and.returnValue(of(page([])));
     service.listPreparation.and.returnValue(of({ content: [] }));
