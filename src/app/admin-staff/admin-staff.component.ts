@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CreateStaffRequest, STAFF_ROLES, StaffMember, StaffRole } from '../model/staff-management.model';
+import { AuthProfile, CreateStaffRequest, STAFF_ROLES, StaffMember, StaffRole } from '../model/staff-management.model';
 import { LocationResolution } from '../model/order';
 import { StaffManagementService } from '../service/staff-management.service';
 
@@ -10,6 +10,10 @@ import { StaffManagementService } from '../service/staff-management.service';
 })
 export class AdminStaffComponent implements OnInit {
   readonly roles = STAFF_ROLES;
+  currentUser: AuthProfile | null = null;
+
+  get isAdmin(): boolean { return this.currentUser?.role === 'ADMIN'; }
+  get isManager(): boolean { return this.currentUser?.role === 'MANAGER'; }
   locations: LocationResolution[] = [];
   locationId: number | null = null;
   locationsLoading = false;
@@ -33,7 +37,29 @@ export class AdminStaffComponent implements OnInit {
 
   constructor(private staffService: StaffManagementService) {}
 
-  ngOnInit(): void { this.loadLocations(); }
+  ngOnInit(): void { this.loadCurrentUser(); }
+
+  loadCurrentUser(): void {
+    this.staffService.currentUser().subscribe({
+      next: profile => {
+        this.currentUser = profile;
+        if (profile.role === 'MANAGER' && profile.locationId && profile.locationName) {
+          this.locations = [{
+            id: profile.locationId,
+            displayName: profile.locationName,
+            locationType: 'UMBRELLA'
+          } as LocationResolution];
+          this.locationId = profile.locationId;
+          this.loadStaff();
+        } else if (profile.role === 'ADMIN') {
+          this.loadLocations();
+        } else {
+          this.errorMessage = 'Bu ekran için yetkili bir yönetici veya lokasyon yöneticisi oturumu gerekli.';
+        }
+      },
+      error: err => this.errorMessage = this.describeError(err)
+    });
+  }
 
   loadLocations(): void {
     this.locationsLoading = true;
@@ -167,7 +193,7 @@ export class AdminStaffComponent implements OnInit {
 
   private describeError(err: any): string {
     if (err?.status === 0) { return 'Sunucuya ulaşılamadı.'; }
-    if (err?.status === 401 || err?.status === 403) { return 'Bu işlem için yönetici oturumu gerekli. Lütfen tekrar giriş yapın.'; }
+    if (err?.status === 401 || err?.status === 403) { return 'Bu işlem için yetkiniz yok veya oturumunuz sona erdi.'; }
     if (err?.status === 409) { return 'İşlem mevcut kayıtlarla çakışıyor. Kullanıcı adı veya lokasyon/rol bilgisini kontrol edin.'; }
     if (err?.status === 400) { return 'Girilen bilgiler geçersiz. Alanları kontrol edin.'; }
     if (err?.status === 404) { return 'Personel veya lokasyon bulunamadı.'; }
