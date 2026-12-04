@@ -19,7 +19,7 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">Siparişler</h1>
-      <p class="page-lead" *ngIf="!isLoading && !errorMessage">{{ totalElements }} sipariş</p>
+      <p class="page-lead" *ngIf="activeView === 'ORDERS' && !isLoading && !errorMessage">{{ totalElements }} sipariş</p>
     </div>
     <div class="field filter-field" *ngIf="activeView === 'ORDERS'">
       <label for="status-filter">Durum</label>
@@ -53,7 +53,7 @@
     {{ activeView === 'BAR' ? 'Bar kuyruğunda bekleyen görev yok.' : 'Mutfak kuyruğunda bekleyen görev yok.' }}
   </div>
 
-  <div class="order-grid" *ngIf="activeView === 'ORDERS'>
+  <div class="order-grid" *ngIf="activeView === 'ORDERS'">
     <article class="order-card card" *ngFor="let order of orders">
       <div class="order-head">
         <h2 class="order-id">#{{ order.id }}<ng-container *ngIf="order.locationName"> · {{ order.locationName }}</ng-container><ng-container *ngIf="!order.locationName && order.tableCode"> · Masa {{ order.tableCode }}</ng-container></h2>
