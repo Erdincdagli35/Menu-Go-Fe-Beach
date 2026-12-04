@@ -21,6 +21,8 @@ export class LoginPageComponent implements OnInit {
   username = '';
   password = '';
   loginError = false;
+  loginBlocked = false;
+  loginMessage = '';
   loginLoading = false;
   showAdminLogin = true;
 
@@ -41,6 +43,8 @@ export class LoginPageComponent implements OnInit {
 
     this.loginLoading = true;
     this.loginError = false;
+    this.loginBlocked = false;
+    this.loginMessage = '';
 
     this.http.get<CsrfResponse>(`${this.authUrl}/csrf`, {
       withCredentials: true
@@ -66,17 +70,31 @@ export class LoginPageComponent implements OnInit {
               this.loginError = true;
             }
           },
-          error: () => {
-            this.loginLoading = false;
-            this.loginError = true;
-          }
+          error: (error: HttpErrorResponse) => this.handleLoginFailure(error)
         });
       },
       error: () => {
         this.loginLoading = false;
         this.loginError = true;
+        this.loginMessage = 'Giriş servisine şu anda ulaşılamıyor. Lütfen tekrar deneyin.';
       }
     });
+  }
+
+  handleLoginFailure(error: HttpErrorResponse): void {
+    this.loginLoading = false;
+    if (error.status === 429) {
+      this.loginBlocked = true;
+      const retryAfter = Number(error.headers.get('Retry-After')) || 900;
+      const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+      this.loginMessage = 'Çok fazla başarısız giriş denemesi yapıldı. Güvenlik nedeniyle ' + minutes + ' dakika sonra tekrar deneyebilirsiniz.';
+      this.loginError = false;
+      return;
+    }
+    this.loginError = true;
+    this.loginMessage = error.status === 401
+      ? 'Kullanıcı adı veya şifre hatalı.'
+      : 'Giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.';
   }
 
   cancel(): void {

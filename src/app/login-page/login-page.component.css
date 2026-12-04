@@ -8,3 +8,6 @@ form { text-align: left; }
 .error { margin: 0 0 var(--s-3); }
 .cancel-btn { margin-top: var(--s-3); }
 @media (min-width: 600px) { .login-card { padding: var(--s-6); } }
+
+.notice { margin: 0 0 var(--s-3); padding: var(--s-3); border: 1px solid #d97706; border-radius: var(--r-md); background: #fff7ed; color: #9a3412; font-size: .9rem; line-height: 1.45; }
+.login-btn:disabled { opacity: .65; cursor: not-allowed; }
