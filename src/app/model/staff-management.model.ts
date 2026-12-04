@@ -26,3 +26,12 @@ export interface UpdateStaffRequest {
 }
 
 export const STAFF_ROLES: StaffRole[] = ['MANAGER', 'WAITER', 'KITCHEN', 'BAR'];
+
+export interface AuthProfile {
+  authenticated: boolean;
+  username: string;
+  displayName?: string;
+  role: 'ADMIN' | StaffRole;
+  locationId?: number;
+  locationName?: string;
+}
