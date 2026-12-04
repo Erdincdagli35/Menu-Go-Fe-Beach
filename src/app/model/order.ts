@@ -1,3 +1,19 @@
+export type PreparationStation = 'BAR' | 'KITCHEN';
+export type PreparationTaskStatus = 'NEW' | 'PREPARING' | 'READY' | 'CANCELLED';
+
+export interface PreparationTask {
+  id: number;
+  orderId: number;
+  locationName?: string | null;
+  station: PreparationStation;
+  status: PreparationTaskStatus;
+  note?: string | null;
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface PreparationQueue { content: PreparationTask[]; }
+
 export type OrderStatus = 'NEW' | 'PREPARING' | 'READY' | 'DELIVERED' | 'CANCELLED';
 
 export const ORDER_STATUSES: OrderStatus[] = ['NEW', 'PREPARING', 'READY', 'DELIVERED', 'CANCELLED'];
@@ -30,6 +46,7 @@ export interface OrderItem {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  preparationStation?: PreparationStation;
 }
 
 export interface Order {
