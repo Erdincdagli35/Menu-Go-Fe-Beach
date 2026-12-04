@@ -17,12 +17,11 @@
                autocomplete="current-password" required />
       </div>
 
-      <p class="error field-error" *ngIf="loginError" role="alert">
-        Kullanıcı adı veya şifre hatalı
-      </p>
+      <p class="error field-error" *ngIf="loginError" role="alert">{{ loginMessage }}</p>
+      <p class="notice field-notice" *ngIf="loginBlocked" role="alert">{{ loginMessage }}</p>
 
-      <button type="submit" class="ui-btn ui-btn--block login-btn" [disabled]="loginLoading">
-        Giriş Yap
+      <button type="submit" class="ui-btn ui-btn--block login-btn" [disabled]="loginLoading || loginBlocked">
+        {{ loginLoading ? "Kontrol ediliyor…" : "Giriş Yap" }}
       </button>
       <button type="button" class="ui-btn ui-btn--secondary ui-btn--block cancel-btn" (click)="cancel()">
         Vazgeç
