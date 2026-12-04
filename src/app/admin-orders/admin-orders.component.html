@@ -4,10 +4,10 @@
       <img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" />
       <div class="brand__text">
         <span class="brand__name">Zakkum</span>
-        <span class="brand__sub">Yönetici Paneli</span>
+        <span class="brand__sub">{{ isAdmin ? "Yönetici Paneli" : (currentUser?.displayName || currentUser?.role || "Personel Paneli") }}</span>
       </div>
     </div>
-    <nav class="admin-nav" aria-label="Yönetici">
+    <nav class="admin-nav" aria-label="Yönetici" *ngIf="isAdmin">
       <button type="button" class="admin-nav__link menu-btn" (click)="goToProducts()">Ürün İşlemleri</button>
       <button type="button" class="admin-nav__link" aria-current="page">Siparişler</button>
       <button type="button" class="admin-nav__link" (click)="goToStaff()">Personel</button>
@@ -18,10 +18,10 @@
 <main class="page">
   <div class="page-head">
     <div>
-      <h1 class="page-title">Siparişler</h1>
+      <h1 class="page-title">{{ currentUser?.role === "BAR" ? "Bar Görevleri" : currentUser?.role === "KITCHEN" ? "Mutfak Görevleri" : currentUser?.role === "WAITER" ? "Teslime Hazır Siparişler" : "Siparişler" }}</h1>
       <p class="page-lead" *ngIf="activeView === 'ORDERS' && !isLoading && !errorMessage">{{ totalElements }} sipariş</p>
     </div>
-    <div class="field filter-field" *ngIf="activeView === 'ORDERS'">
+    <div class="field filter-field" *ngIf="activeView === 'ORDERS' && currentUser?.role !== 'WAITER'">
       <label for="status-filter">Durum</label>
       <select id="status-filter" class="control status-filter" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()">
         <option value="">Tüm durumlar</option>
@@ -31,7 +31,7 @@
   </div>
 
 
-  <section class="notification-panel" aria-labelledby="notification-title">
+  <section class="notification-panel" aria-labelledby="notification-title" *ngIf="isAdmin">
     <div class="notification-heading">
       <div><h2 id="notification-title">Bildirimler</h2><span class="notification-count">{{ unreadNotificationCount }} okunmamış</span></div>
       <button type="button" class="refresh-queue" (click)="loadNotifications()" [disabled]="notificationLoading">
@@ -53,7 +53,7 @@
     </ul>
   </section>
 
-  <nav class="queue-tabs" aria-label="Sipariş hazırlık birimleri">
+  <nav class="queue-tabs" aria-label="Sipariş hazırlık birimleri" *ngIf="isAdmin || currentUser?.role === 'MANAGER'">
     <button type="button" [class.active]="activeView === 'ORDERS'" [attr.aria-pressed]="activeView === 'ORDERS'" (click)="setView('ORDERS')">Tüm Siparişler</button>
     <button type="button" [class.active]="activeView === 'BAR'" [attr.aria-pressed]="activeView === 'BAR'" (click)="setView('BAR')">Bar Kuyruğu</button>
     <button type="button" [class.active]="activeView === 'KITCHEN'" [attr.aria-pressed]="activeView === 'KITCHEN'" (click)="setView('KITCHEN')">Mutfak Kuyruğu</button>
