@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, switchMap } from 'rxjs';
 
-import { CreateStaffRequest, StaffMember, StaffRole, UpdateStaffRequest } from '../model/staff-management.model';
+import { AuthProfile, CreateStaffRequest, StaffMember, StaffRole, UpdateStaffRequest } from '../model/staff-management.model';
 import { LocationResolution } from '../model/order';
 
 interface CsrfResponse {
@@ -16,6 +16,10 @@ export class StaffManagementService {
   private readonly authURL = `${this.apiURL}/auth`;
 
   constructor(private http: HttpClient) {}
+
+  currentUser(): Observable<AuthProfile> {
+    return this.http.get<AuthProfile>(`${this.authURL}/me`, { withCredentials: true });
+  }
 
   listLocations(): Observable<LocationResolution[]> {
     return this.http.get<LocationResolution[]>(`${this.apiURL}/admin/locations`, { withCredentials: true });
