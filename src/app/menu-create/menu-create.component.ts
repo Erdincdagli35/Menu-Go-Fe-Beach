@@ -7,7 +7,7 @@ import { BeachCategory } from '../model/beach-category';
 export class MenuCreateComponent implements OnInit {
   form: FormGroup; submitting = false; categories: string[] = []; filteredCategories: string[] = []; dropdownOpen = false;
   constructor(private fb: FormBuilder, private menuService: MenuService, private router: Router) {
-    this.form = this.fb.group({ price: [0, [Validators.required, Validators.min(0)]], imageUrl: ['', [Validators.maxLength(2048), Validators.pattern(/^https:\/\/.+/i)]], beachCategory: ['', Validators.required], preparationStation: ['KITCHEN', Validators.required], translations: this.fb.array([this.createTranslation('TR'), this.createTranslation('EN')]) });
+    this.form = this.fb.group({ price: [0, [Validators.required, Validators.min(0)]], imageUrl: ['', [Validators.maxLength(2048), Validators.pattern(/^https:\/\/.+/i)]], unitLabel: ['adet', [Validators.maxLength(32)]], beachCategory: ['', Validators.required], preparationStation: ['KITCHEN', Validators.required], translations: this.fb.array([this.createTranslation('TR'), this.createTranslation('EN')]) });
   }
   ngOnInit(): void { this.loadCategoriesFromEnum(); this.filteredCategories = [...this.categories]; }
   private loadCategoriesFromEnum(): void { this.categories = Object.values(BeachCategory).filter(v => typeof v === 'string') as string[]; }
