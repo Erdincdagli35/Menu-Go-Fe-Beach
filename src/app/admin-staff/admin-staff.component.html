@@ -17,12 +17,16 @@
   </div>
 
   <section class="card location-panel" aria-label="Lokasyon seçimi">
-    <label for="locationId">Lokasyon ID</label>
+    <label for="locationId">Lokasyon</label>
     <div class="location-controls">
-      <input id="locationId" class="control" type="number" min="1" step="1" [(ngModel)]="locationId" name="locationId" />
-      <button type="button" class="ui-btn" (click)="loadStaff()" [disabled]="loading">Personelleri Getir</button>
+      <select id="locationId" class="control" [ngModel]="locationId" (ngModelChange)="onLocationChange($event)" name="locationId" [disabled]="locationsLoading || !locations.length">
+        <option [ngValue]="null">Lokasyon seçin</option>
+        <option *ngFor="let location of locations" [ngValue]="location.id">{{ location.displayName }} · #{{ location.id }}</option>
+      </select>
+      <button type="button" class="ui-btn" (click)="loadLocations()" [disabled]="locationsLoading">Yenile</button>
     </div>
-    <p class="hint">Bu sürümde lokasyon seçimi ID ile yapılır. Lokasyon listesi API'si mevcut olmadığından isim/ID eşlemesi otomatik sunulmaz.</p>
+    <p class="hint" *ngIf="locationsLoading">Lokasyonlar yükleniyor…</p>
+    <p class="hint" *ngIf="!locationsLoading && !locations.length">Aktif lokasyon bulunamadı veya lokasyon listesi yüklenemedi.</p>
   </section>
 
   <div *ngIf="errorMessage" class="alert alert-error" role="alert">{{ errorMessage }}</div>
