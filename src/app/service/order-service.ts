@@ -4,6 +4,15 @@ import { Observable, map, switchMap } from 'rxjs';
 
 import { CreateOrderRequest, CustomerSessionResponse, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder, PreparationQueue, PreparationStation, PreparationTaskStatus, PreparationTask, NotificationInbox } from '../model/order';
 
+export interface CurrentUser {
+  authenticated: boolean;
+  username: string;
+  displayName?: string;
+  role: 'ADMIN' | 'MANAGER' | 'WAITER' | 'KITCHEN' | 'BAR';
+  locationId?: number;
+  locationName?: string;
+}
+
 interface CsrfResponse {
   token: string;
 }
@@ -59,6 +68,10 @@ export class OrderService {
     return this.http.get<TrackedOrder>(`${this.orderURL}/public/${id}/status`, {
       headers: new HttpHeaders({ 'X-Order-Tracking-Token': token })
     });
+  }
+
+  getCurrentUser(): Observable<CurrentUser> {
+    return this.http.get<CurrentUser>(`${this.authURL}/me`, { withCredentials: true });
   }
 
   list(page = 0, size = 20, status?: OrderStatus | null): Observable<OrderPage> {
