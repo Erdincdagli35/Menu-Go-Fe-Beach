@@ -35,6 +35,16 @@
     <button type="button" [class.active]="activeView === 'ORDERS'" [attr.aria-pressed]="activeView === 'ORDERS'" (click)="setView('ORDERS')">Tüm Siparişler</button>
     <button type="button" [class.active]="activeView === 'BAR'" [attr.aria-pressed]="activeView === 'BAR'" (click)="setView('BAR')">Bar Kuyruğu</button>
     <button type="button" [class.active]="activeView === 'KITCHEN'" [attr.aria-pressed]="activeView === 'KITCHEN'" (click)="setView('KITCHEN')">Mutfak Kuyruğu</button>
+    <div class="queue-filter" *ngIf="activeView !== 'ORDERS'">
+      <label for="preparation-status-filter">Görev durumu</label>
+      <select id="preparation-status-filter" class="control" [(ngModel)]="preparationStatusFilter" (ngModelChange)="loadPreparation()">
+        <option value="">Tüm durumlar</option>
+        <option value="NEW">Yeni</option>
+        <option value="PREPARING">Hazırlanıyor</option>
+        <option value="READY">Hazır</option>
+        <option value="CANCELLED">İptal</option>
+      </select>
+    </div>
     <button type="button" class="refresh-queue" (click)="load()" [disabled]="isLoading">Yenile</button>
   </nav>
 
@@ -87,7 +97,9 @@
       </div>
       <div class="order-time">{{ task.createdAt | date:'dd.MM.yyyy HH:mm' }} · {{ task.station === 'BAR' ? 'Bar' : 'Mutfak' }}</div>
       <ul class="order-items">
-        <li *ngFor="let item of task.items"><span>{{ item.quantity }} × {{ item.productName }}</span></li>
+        <li *ngFor="let item of task.items">
+          <span>{{ item.quantity }} × {{ item.productName }} <small class="station-tag">{{ task.station === 'BAR' ? 'Bar' : 'Mutfak' }}</small></span>
+        </li>
       </ul>
       <div *ngIf="task.note" class="order-note">Not: {{ task.note }}</div>
       <div class="order-actions">

@@ -67,3 +67,18 @@
 .queue-tabs .refresh-queue { margin-left: auto; }
 .preparation-grid { margin-top: var(--s-3); }
 .preparation-card { min-width: 0; }
+
+
+.queue-filter { display: flex; align-items: center; gap: var(--s-2); }
+.queue-filter label { color: var(--ink-muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.queue-filter .control { min-height: var(--tap); min-width: 145px; }
+.station-tag {
+  display: inline-flex; align-items: center; margin-left: var(--s-1);
+  padding: 2px var(--s-2); border-radius: 999px; background: var(--surface-2);
+  color: var(--ink-muted); font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .queue-filter { flex: 1 1 100%; align-items: stretch; flex-direction: column; }
+  .queue-filter .control { width: 100%; }
+  .queue-tabs .refresh-queue { margin-left: 0; }
+}
