@@ -19,9 +19,9 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">Siparişler</h1>
-      <p class="page-lead" *ngIf="!isLoading && !errorMessage">{{ totalElements }} sipariş</p>
+      <p class="page-lead" *ngIf="activeView === 'ORDERS' && !isLoading && !errorMessage">{{ totalElements }} sipariş</p>
     </div>
-    <div class="field filter-field">
+    <div class="field filter-field" *ngIf="activeView === 'ORDERS'">
       <label for="status-filter">Durum</label>
       <select id="status-filter" class="control status-filter" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()">
         <option value="">Tüm durumlar</option>
@@ -29,6 +29,14 @@
       </select>
     </div>
   </div>
+
+
+  <nav class="queue-tabs" aria-label="Sipariş hazırlık birimleri">
+    <button type="button" [class.active]="activeView === 'ORDERS'" [attr.aria-pressed]="activeView === 'ORDERS'" (click)="setView('ORDERS')">Tüm Siparişler</button>
+    <button type="button" [class.active]="activeView === 'BAR'" [attr.aria-pressed]="activeView === 'BAR'" (click)="setView('BAR')">Bar Kuyruğu</button>
+    <button type="button" [class.active]="activeView === 'KITCHEN'" [attr.aria-pressed]="activeView === 'KITCHEN'" (click)="setView('KITCHEN')">Mutfak Kuyruğu</button>
+    <button type="button" class="refresh-queue" (click)="load()" [disabled]="isLoading">Yenile</button>
+  </nav>
 
   <div *ngIf="isLoading" class="alert alert--loading" role="status">
     <span class="spinner" aria-hidden="true"></span>Yükleniyor...
@@ -40,9 +48,12 @@
   </div>
   <div *ngIf="updateError" class="alert alert-error update-error" role="alert">{{ updateError }}</div>
 
-  <div *ngIf="!isLoading && !errorMessage && orders.length === 0" class="no-items">Sipariş bulunmamaktadır.</div>
+  <div *ngIf="!isLoading && !errorMessage && activeView === 'ORDERS' && orders.length === 0" class="no-items">Sipariş bulunmamaktadır.</div>
+  <div *ngIf="!isLoading && !errorMessage && activeView !== 'ORDERS' && preparationTasks.length === 0" class="no-items">
+    {{ activeView === 'BAR' ? 'Bar kuyruğunda bekleyen görev yok.' : 'Mutfak kuyruğunda bekleyen görev yok.' }}
+  </div>
 
-  <div class="order-grid">
+  <div class="order-grid" *ngIf="activeView === 'ORDERS'">
     <article class="order-card card" *ngFor="let order of orders">
       <div class="order-head">
         <h2 class="order-id">#{{ order.id }}<ng-container *ngIf="order.locationName"> · {{ order.locationName }}</ng-container><ng-container *ngIf="!order.locationName && order.tableCode"> · Masa {{ order.tableCode }}</ng-container></h2>
@@ -67,7 +78,31 @@
     </article>
   </div>
 
-  <nav class="pager" *ngIf="totalPages > 1" aria-label="Sayfalama">
+
+  <section class="order-grid preparation-grid" *ngIf="activeView !== 'ORDERS'">
+    <article class="order-card card preparation-card" *ngFor="let task of preparationTasks">
+      <div class="order-head">
+        <h2 class="order-id">#{{ task.orderId }}<ng-container *ngIf="task.locationName"> · {{ task.locationName }}</ng-container></h2>
+        <span class="order-status status-{{ task.status }}">{{ task.status }}</span>
+      </div>
+      <div class="order-time">{{ task.createdAt | date:'dd.MM.yyyy HH:mm' }} · {{ task.station === 'BAR' ? 'Bar' : 'Mutfak' }}</div>
+      <ul class="order-items">
+        <li *ngFor="let item of task.items"><span>{{ item.quantity }} × {{ item.productName }}</span></li>
+      </ul>
+      <div *ngIf="task.note" class="order-note">Not: {{ task.note }}</div>
+      <div class="order-actions">
+        <button type="button" *ngFor="let status of allowedPreparationTransitions(task)"
+                class="ui-btn" [class.ui-btn--danger]="status === 'CANCELLED'"
+                [disabled]="preparationUpdatingId !== null"
+                (click)="changePreparationStatus(task, status)">
+          {{ status === 'PREPARING' ? 'Hazırlanıyor' : status === 'READY' ? 'Hazır' : 'İptal Et' }}
+        </button>
+        <span *ngIf="allowedPreparationTransitions(task).length === 0" class="final">İşlem tamamlandı</span>
+      </div>
+    </article>
+  </section>
+
+  <nav class="pager" *ngIf="activeView === 'ORDERS' && totalPages > 1" aria-label="Sayfalama">
     <button type="button" class="ui-btn ui-btn--secondary" (click)="goToPage(page - 1)" [disabled]="page === 0" aria-label="Önceki sayfa">‹</button>
     <span>{{ page + 1 }} / {{ totalPages }}</span>
     <button type="button" class="ui-btn ui-btn--secondary" (click)="goToPage(page + 1)" [disabled]="page + 1 >= totalPages" aria-label="Sonraki sayfa">›</button>

@@ -47,6 +47,7 @@ describe('MenuCreateComponent', () => {
       price: 232,
       imageUrl: '',
       beachCategory: BeachCategory.Burgers,
+      preparationStation: 'KITCHEN',
       translations: [
         { lang: 'TR', name: 'Burger', description: 'Türkçe açıklama' },
         { lang: 'EN', name: 'Burger', description: 'English description' }
@@ -69,12 +70,30 @@ describe('MenuCreateComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['admin/product-control']);
   });
 
+
+  it('defaults hot and cold drinks and beer to BAR', () => {
+    ['HotDrinks', 'ColdDrinks', 'Beer'].forEach(category => {
+      component.selectCategory(category);
+      expect(component.form.get('preparationStation')?.value).toBe('BAR');
+    });
+  });
+
+  it('defaults food categories to KITCHEN and allows manual override', () => {
+    ['Sandawichs', 'Snacks', 'Burgers'].forEach(category => {
+      component.selectCategory(category);
+      expect(component.form.get('preparationStation')?.value).toBe('KITCHEN');
+    });
+    component.form.get('preparationStation')?.setValue('BAR');
+    expect(component.form.get('preparationStation')?.value).toBe('BAR');
+  });
+
   it('resets submitting when the create request fails', () => {
     spyOn(window, 'alert');
     component.form.setValue({
       price: 100,
       imageUrl: '',
       beachCategory: 'Snacks',
+      preparationStation: 'KITCHEN',
       translations: [
         { lang: 'TR', name: 'Atıştırmalık', description: '' },
         { lang: 'EN', name: 'Snack', description: '' }

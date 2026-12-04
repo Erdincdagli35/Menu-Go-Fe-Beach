@@ -50,3 +50,20 @@
 @media (min-width: 1280px) {
   .order-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+
+.queue-tabs {
+  display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center;
+  margin: var(--s-4) 0;
+}
+.queue-tabs button {
+  min-height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line);
+  border-radius: var(--r-sm); background: var(--surface); color: var(--ink);
+  font: 600 0.875rem/1 var(--font-body); cursor: pointer;
+}
+.queue-tabs button.active {
+  background: var(--leaf-100); color: var(--leaf-900); border-color: var(--leaf-500);
+}
+.queue-tabs .refresh-queue { margin-left: auto; }
+.preparation-grid { margin-top: var(--s-3); }
+.preparation-card { min-width: 0; }

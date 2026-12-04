@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular
 import { Injectable } from '@angular/core';
 import { Observable, map, switchMap } from 'rxjs';
 
-import { CreateOrderRequest, CustomerSessionResponse, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder } from '../model/order';
+import { CreateOrderRequest, CustomerSessionResponse, LocationResolution, Order, OrderPage, OrderStatus, TrackedOrder, PreparationQueue, PreparationStation, PreparationTaskStatus, PreparationTask } from '../model/order';
 
 interface CsrfResponse {
   token: string;
@@ -73,6 +73,21 @@ export class OrderService {
     return this.csrfHeaders().pipe(
       switchMap(headers => this.http.put<Order>(
         `${this.orderURL}/${id}/status`, { status }, { headers, withCredentials: true }
+      ))
+    );
+  }
+
+  listPreparation(station: PreparationStation, status?: PreparationTaskStatus | null): Observable<PreparationQueue> {
+    let params = new HttpParams().set('station', station);
+    if (status) params = params.set('status', status);
+    return this.http.get<PreparationQueue>(`${this.orderURL}/preparation`, { params, withCredentials: true });
+  }
+
+  updatePreparationStatus(orderId: number, station: PreparationStation, status: PreparationTaskStatus): Observable<PreparationTask> {
+    return this.csrfHeaders().pipe(
+      switchMap(headers => this.http.put<PreparationTask>(
+        `${this.orderURL}/${orderId}/preparation/${station}/status`,
+        { status }, { headers, withCredentials: true }
       ))
     );
   }
