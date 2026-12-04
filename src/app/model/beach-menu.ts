@@ -12,4 +12,5 @@ export interface BeachMenu {
     translations: MenuItemTranslation[];
     imageUrl?: string | null;
     preparationStation?: PreparationStation;
+    unitLabel?: string | null;
 }
