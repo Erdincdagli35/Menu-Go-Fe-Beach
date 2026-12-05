@@ -17,9 +17,10 @@ describe('StaffManagementService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists staff scoped to a location and sends the session cookie', () => {
+  it('lists the global staff list and sends the session cookie', () => {
     service.list().subscribe(result => expect(result).toEqual([]));
-    const request = httpMock.expectOne(req => req.url === staffUrl && req.params.get('locationId') === '17');
+    const request = httpMock.expectOne(staffUrl);
+    expect(request.request.params.keys()).toEqual([]);
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBeTrue();
     request.flush([]);
@@ -28,7 +29,7 @@ describe('StaffManagementService', () => {
   it('fetches CSRF before creating a staff member', () => {
     const payload = {
       username: 'bar.team', password: 'AtLeast12Chars!', displayName: 'Bar Team',
-      locationId: 17, role: 'BAR' as const
+      role: 'BAR' as const
     };
     service.create(payload).subscribe();
     const csrf = httpMock.expectOne(authUrl + '/csrf');
