@@ -218,3 +218,30 @@ textarea.control, textarea.form-control { min-height: 5.5rem; resize: vertical; 
 .build-stamp { display:block; margin-top:0.35rem; color:var(--ink-muted); font-size:0.6875rem; letter-spacing:0.035em; font-variant-numeric:tabular-nums; opacity:.82; overflow-wrap:anywhere; }
 .field-hint { color:var(--ink-muted); font-size:.8125rem; line-height:1.45; }
 .item-row__image { width:72px; height:64px; object-fit:cover; border-radius:var(--r-sm); background:var(--surface-2); flex:none; }
+
+
+/* Admin operations refresh — shared presentation rules */
+/* Modern operations workspace */
+.page { padding-top: clamp(1.25rem, 3vw, 2.5rem); }
+.page-head { align-items: center; padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+.order-card { border-radius: 18px; box-shadow: 0 8px 24px rgba(35,43,28,.055); transition: transform .16s ease, box-shadow .16s ease; }
+.order-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.order-id { font-size: 1.15rem; letter-spacing: -.02em; }
+.order-status { border-radius: 999px; letter-spacing: .02em; }
+.order-items { gap: .65rem; padding: var(--s-4) 0; }
+.order-items li { align-items: center; min-height: 30px; }
+.order-actions .ui-btn { border-radius: 10px; min-height: 46px; }
+.queue-tabs { padding: .45rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.queue-tabs button { border: 0; border-radius: 10px; }
+.queue-tabs button.active { background: var(--leaf-600); color: #fff; box-shadow: 0 3px 10px rgba(75,91,55,.18); }
+.notification-panel { border-radius: 18px; box-shadow: var(--shadow-1); }
+.notification-heading { align-items: center; }
+.notification-count { display: inline-flex; margin-top: 4px; padding: 3px 9px; border-radius: 999px; background: var(--petal-100); color: var(--petal-700); font-weight: 700; }
+.notification-list li { border: 1px solid transparent; border-radius: 12px; }
+.notification-list li.is-unread { border-color: var(--leaf-300); }
+.notification-read, .refresh-queue { min-height: 42px; border-radius: 10px; font-weight: 650; }
+@media (min-width: 768px) {
+ .order-grid { gap: 1.15rem; }
+ .queue-tabs { gap: .35rem; }
+}
+
