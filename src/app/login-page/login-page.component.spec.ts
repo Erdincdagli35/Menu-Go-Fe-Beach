@@ -30,25 +30,34 @@ describe('LoginPageComponent', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('loads active locations and submits staff credentials with the selected location', () => {
+  it('logs staff in with credentials only and lets the server resolve the assigned location', () => {
     component.setLoginMode('STAFF');
-    const locations = httpMock.expectOne(`${api}/public/locations`);
-    expect(locations.request.method).toBe('GET');
-    locations.flush([{ id: 7, displayName: 'Şemsiye 07', locationType: 'UMBRELLA' }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#staff-location')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Çalışma Lokasyonu');
+
     component.username = 'barista.7';
     component.password = 'AtLeast12Chars!';
-    component.selectedLocationId = 7;
     component.login();
 
     const csrf = httpMock.expectOne(`${api}/auth/csrf`);
     csrf.flush({ token: 'csrf-token' });
     const login = httpMock.expectOne(`${api}/auth/staff/login`);
     expect(login.request.method).toBe('POST');
-    expect(login.request.body).toEqual({ username: 'barista.7', password: 'AtLeast12Chars!', locationId: 7 });
+    expect(login.request.body).toEqual({ username: 'barista.7', password: 'AtLeast12Chars!' });
+    expect(login.request.body.locationId).toBeUndefined();
     expect(login.request.withCredentials).toBeTrue();
-    login.flush({ authenticated: true, username: 'barista.7', role: 'BAR', locationId: 7 });
+    login.flush({
+      authenticated: true, username: 'barista.7', role: 'BAR',
+      locationId: 7, locationName: 'Şemsiye 07'
+    });
     expect(router.navigate).toHaveBeenCalledWith(['admin/orders']);
     expect(component.password).toBe('');
+  });
+
+  it('does not request the public location list when staff login mode is selected', () => {
+    component.setLoginMode('STAFF');
+    httpMock.expectNone(`${api}/public/locations`);
   });
 
   it('shows a dedicated message and blocks retry after HTTP 429', () => {
@@ -65,7 +74,15 @@ describe('LoginPageComponent', () => {
     expect(fixture.nativeElement.querySelector('.login-btn').disabled).toBeTrue();
   });
 
-  it('shows the ordinary credential error for HTTP 401', () => {
+  it('shows a manager-assignment hint for staff login HTTP 401', () => {
+    component.setLoginMode('STAFF');
+    component.handleLoginFailure(new HttpErrorResponse({ status: 401 }));
+    expect(component.loginError).toBeTrue();
+    expect(component.loginBlocked).toBeFalse();
+    expect(component.loginMessage).toContain('Yöneticinizle iletişime geçin');
+  });
+
+  it('shows the ordinary credential error for admin login HTTP 401', () => {
     component.handleLoginFailure(new HttpErrorResponse({ status: 401 }));
     expect(component.loginError).toBeTrue();
     expect(component.loginBlocked).toBeFalse();
