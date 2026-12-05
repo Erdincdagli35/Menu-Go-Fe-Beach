@@ -110,7 +110,7 @@ export class AdminStaffComponent implements OnInit {
         this.staff = staff;
         this.staff.forEach(member => {
           this.editingNames[member.id] = member.displayName;
-          this.selectedRoles[member.id] = member.role;
+          if (member.role) this.selectedRoles[member.id] = member.role;
         });
         this.loading = false;
       },
@@ -190,7 +190,7 @@ export class AdminStaffComponent implements OnInit {
 
   changeRole(member: StaffMember): void {
     const role = this.selectedRoles[member.id];
-    if (!role || role === member.role) { return; }
+    if (!role || !member.locationId || role === member.role) { return; }
     this.staffService.assignRole(member.id, member.locationId, role).subscribe({
       next: updated => {
         this.replaceMember(updated);
@@ -217,7 +217,7 @@ export class AdminStaffComponent implements OnInit {
   private replaceMember(updated: StaffMember): void {
     this.staff = this.staff.map(member => member.id === updated.id ? updated : member);
     this.editingNames[updated.id] = updated.displayName;
-    this.selectedRoles[updated.id] = updated.role;
+    if (updated.role) this.selectedRoles[updated.id] = updated.role;
   }
 
   private describeError(err: any): string {

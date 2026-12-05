@@ -12,11 +12,12 @@ describe('AdminStaffComponent', () => {
 
   beforeEach(async () => {
     staffService = jasmine.createSpyObj<StaffManagementService>(
-      'StaffManagementService', ['currentUser', 'listLocations', 'list', 'create', 'update', 'assignRole', 'deactivate']
+      'StaffManagementService', ['currentUser', 'listLocations', 'list', 'listUnassigned', 'create', 'update', 'assignRole', 'deactivate']
     );
     staffService.currentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' }));
     staffService.listLocations.and.returnValue(of([]));
     staffService.list.and.returnValue(of([]));
+    staffService.listUnassigned.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       declarations: [AdminStaffComponent],
@@ -41,33 +42,24 @@ describe('AdminStaffComponent', () => {
     expect(component.staff).toEqual([]);
   });
 
-  it('does not create a staff member without a valid location and required fields', () => {
+  it('creates an unassigned staff account without location or role', () => {
     component.locationId = null;
-    component.createStaff();
-    expect(staffService.create).not.toHaveBeenCalled();
-    expect(component.errorMessage).toContain('lokasyon');
-  });
-
-  it('normalizes the username and uses the selected location when creating staff', () => {
-    component.locationId = 17;
     component.newStaff = {
       username: '  BAR.Team  ',
       password: 'AtLeast12Chars!',
-      displayName: ' Bar Team ',
-      locationId: 0,
-      role: 'BAR'
+      displayName: ' Bar Team '
     };
     staffService.create.and.returnValue(of({
       id: 3, username: 'bar.team', displayName: 'Bar Team', active: true,
-      locationId: 17, locationName: 'Beach', role: 'BAR',
+      locationId: null, locationName: null, role: null,
       createdAt: '', updatedAt: ''
     }));
 
     component.createStaff();
 
-    expect(staffService.create).toHaveBeenCalledWith(jasmine.objectContaining({
-      username: 'bar.team', displayName: 'Bar Team', locationId: 17, role: 'BAR'
-    }));
+    expect(staffService.create).toHaveBeenCalledWith({
+      username: 'bar.team', password: 'AtLeast12Chars!', displayName: 'Bar Team'
+    });
     expect(component.formVisible).toBeFalse();
   });
 });
