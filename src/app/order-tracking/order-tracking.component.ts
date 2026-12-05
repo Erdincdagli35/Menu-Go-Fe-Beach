@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription, interval, startWith, switchMap } from 'rxjs';
+import { EMPTY, Subscription, catchError, exhaustMap, interval, startWith } from 'rxjs';
 import { OrderStatus, TrackedOrder } from '../model/order';
 import { OrderService } from '../service/order-service';
 
