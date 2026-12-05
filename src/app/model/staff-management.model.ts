@@ -5,8 +5,8 @@ export interface StaffMember {
   username: string;
   displayName: string;
   active: boolean;
-  locationId: number | null;
-  locationName: string | null;
+  locationId: null;
+  locationName: null;
   role: StaffRole | null;
   createdAt: string;
   updatedAt: string;
@@ -16,8 +16,7 @@ export interface CreateStaffRequest {
   username: string;
   password: string;
   displayName: string;
-  locationId?: number;
-  role?: StaffRole;
+  role: StaffRole;
 }
 
 export interface UpdateStaffRequest {
@@ -32,6 +31,4 @@ export interface AuthProfile {
   username: string;
   displayName?: string;
   role: 'ADMIN' | StaffRole;
-  locationId?: number;
-  locationName?: string;
 }

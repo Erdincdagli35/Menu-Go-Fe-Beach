@@ -18,7 +18,7 @@ describe('StaffManagementService', () => {
   afterEach(() => httpMock.verify());
 
   it('lists staff scoped to a location and sends the session cookie', () => {
-    service.list(17).subscribe(result => expect(result).toEqual([]));
+    service.list().subscribe(result => expect(result).toEqual([]));
     const request = httpMock.expectOne(req => req.url === staffUrl && req.params.get('locationId') === '17');
     expect(request.request.method).toBe('GET');
     expect(request.request.withCredentials).toBeTrue();
