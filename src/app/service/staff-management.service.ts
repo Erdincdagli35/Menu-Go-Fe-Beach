@@ -25,6 +25,10 @@ export class StaffManagementService {
     return this.http.get<LocationResolution[]>(`${this.apiURL}/admin/locations`, { withCredentials: true });
   }
 
+  listUnassigned(): Observable<StaffMember[]> {
+    return this.http.get<StaffMember[]>(`${this.staffURL}/unassigned`, { withCredentials: true });
+  }
+
   list(locationId: number): Observable<StaffMember[]> {
     const params = new HttpParams().set('locationId', locationId);
     return this.http.get<StaffMember[]>(this.staffURL, { params, withCredentials: true });
