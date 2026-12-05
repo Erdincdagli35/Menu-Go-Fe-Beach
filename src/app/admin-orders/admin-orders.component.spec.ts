@@ -81,6 +81,7 @@ describe('AdminOrdersComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    expect(service.listNotifications).toHaveBeenCalledWith(30);
     expect(component.activeView).toBe('KITCHEN');
     expect(service.listPreparation).toHaveBeenCalledWith('KITCHEN', null);
     expect(service.list).not.toHaveBeenCalled();

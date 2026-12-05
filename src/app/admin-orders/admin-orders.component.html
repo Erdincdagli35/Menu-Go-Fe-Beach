@@ -31,7 +31,7 @@
   </div>
 
 
-  <section class="notification-panel" aria-labelledby="notification-title" *ngIf="isAdmin">
+  <section class="notification-panel" aria-labelledby="notification-title" *ngIf="currentUser">
     <div class="notification-heading">
       <div><h2 id="notification-title">Bildirimler</h2><span class="notification-count">{{ unreadNotificationCount }} okunmamış</span></div>
       <button type="button" class="refresh-queue" (click)="loadNotifications()" [disabled]="notificationLoading">
