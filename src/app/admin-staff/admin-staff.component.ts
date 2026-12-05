@@ -24,7 +24,7 @@ export class AdminStaffComponent implements OnInit {
   get isAdmin(): boolean { return this.currentUser?.role === 'ADMIN'; }
   get isManager(): boolean { return this.currentUser?.role === 'MANAGER'; }
 
-  newStaff: CreateStaffRequest = { username: '', password: '', displayName: '', role: 'WAITER' };
+  newStaff: Omit<CreateStaffRequest, 'role'> & { role: StaffRole | '' } = { username: '', password: '', displayName: '', role: '' };
 
   constructor(private staffService: StaffManagementService) {}
 
@@ -59,7 +59,7 @@ export class AdminStaffComponent implements OnInit {
 
   openCreateForm(): void {
     this.formVisible = true;
-    this.newStaff = { username: '', password: '', displayName: '', role: 'WAITER' };
+    this.newStaff = { username: '', password: '', displayName: '', role: '' };
   }
 
   createStaff(): void {
