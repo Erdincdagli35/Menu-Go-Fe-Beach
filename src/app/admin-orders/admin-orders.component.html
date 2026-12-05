@@ -34,9 +34,15 @@
   <section class="notification-panel" aria-labelledby="notification-title" *ngIf="currentUser">
     <div class="notification-heading">
       <div><h2 id="notification-title">Bildirimler</h2><span class="notification-count">{{ unreadNotificationCount }} okunmamış</span></div>
-      <button type="button" class="refresh-queue" (click)="loadNotifications()" [disabled]="notificationLoading">
-        {{ notificationLoading ? 'Yükleniyor...' : 'Yenile' }}
-      </button>
+      <div class="notification-tools">
+        <span class="notification-connection" [class.is-live]="notificationLive" role="status">
+          <span class="connection-dot" aria-hidden="true"></span>
+          {{ notificationLive ? 'Canlı güncelleniyor' : 'Bağlantı kuruluyor' }}
+        </span>
+        <button type="button" class="refresh-queue" (click)="loadNotifications()" [disabled]="notificationLoading" aria-label="Bildirimleri yenile">
+          {{ notificationLoading ? 'Yükleniyor...' : 'Yenile' }}
+        </button>
+      </div>
     </div>
     <p *ngIf="notificationError" class="notification-error" role="alert">{{ notificationError }}</p>
     <p *ngIf="!notificationLoading && !notificationError && notifications.length === 0" class="notification-empty">Henüz bildirim yok.</p>
