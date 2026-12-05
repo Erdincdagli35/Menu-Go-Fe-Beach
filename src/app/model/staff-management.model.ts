@@ -7,7 +7,7 @@ export interface StaffMember {
   active: boolean;
   locationId: null;
   locationName: null;
-  role: StaffRole;
+  role: StaffRole | null;
   createdAt: string;
   updatedAt: string;
 }
