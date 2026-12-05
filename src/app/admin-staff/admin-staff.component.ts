@@ -16,7 +16,7 @@ export class AdminStaffComponent implements OnInit {
   successMessage = '';
   formVisible = false;
   editingNames: Record<number, string> = {};
-  selectedRoles: Record<number, StaffRole> = {};
+  selectedRoles: Record<number, StaffRole | ''> = {};
 
   get roles(): StaffRole[] {
     return this.isManager ? STAFF_ROLES.filter(role => role !== 'MANAGER') : STAFF_ROLES;
@@ -49,7 +49,7 @@ export class AdminStaffComponent implements OnInit {
         this.staff = staff;
         staff.forEach(member => {
           this.editingNames[member.id] = member.displayName;
-          this.selectedRoles[member.id] = member.role;
+          this.selectedRoles[member.id] = member.role || '';
         });
         this.loading = false;
       },
@@ -121,7 +121,7 @@ export class AdminStaffComponent implements OnInit {
   private replaceMember(updated: StaffMember): void {
     this.staff = this.staff.map(member => member.id === updated.id ? updated : member);
     this.editingNames[updated.id] = updated.displayName;
-    this.selectedRoles[updated.id] = updated.role;
+    this.selectedRoles[updated.id] = updated.role || '';
   }
 
   private describeError(err: any): string {
