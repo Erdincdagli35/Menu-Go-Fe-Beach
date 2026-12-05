@@ -1,6 +1,6 @@
 <header class="app-header">
   <div class="app-header__inner">
-    <div class="brand"><img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" /><div class="brand__text"><span class="brand__name">Zakkum</span><span class="brand__sub">{{ isManager ? "Lokasyon Yönetimi" : "Yönetici Paneli" }}</span></div></div>
+    <div class="brand"><img src="assets/logo.jpg" alt="Teras Otel Zakkum" width="48" height="48" /><div class="brand__text"><span class="brand__name">Zakkum</span><span class="brand__sub">Personel Yönetimi</span></div></div>
     <nav class="admin-nav" aria-label="Yönetici">
       <a *ngIf="isAdmin" class="admin-nav__link" routerLink="/admin/product-control">Ürün İşlemleri</a>
       <a *ngIf="isAdmin" class="admin-nav__link" routerLink="/admin/orders">Siparişler</a>
@@ -12,22 +12,9 @@
 
 <main class="page staff-page">
   <div class="page-head">
-    <div><h1 class="page-title">Personel Yönetimi</h1><p class="page-lead">{{ isManager ? "Yalnızca atanmış lokasyonunuzdaki personeli ve görev rollerini yönetin." : "Personel hesaplarını ve lokasyon rollerini yönetin." }}</p></div>
+    <div><h1 class="page-title">Personel Yönetimi</h1><p class="page-lead">Personel rolleri tüm lokasyonlarda geçerlidir. Lokasyon ataması yapılmaz.</p></div>
     <button type="button" class="ui-btn add-btn" (click)="openCreateForm()">+ Personel Hesabı Oluştur</button>
   </div>
-
-  <section class="card location-panel" aria-label="Lokasyon seçimi">
-    <label for="locationId">Lokasyon</label>
-    <div class="location-controls">
-      <select id="locationId" class="control" [ngModel]="locationId" (ngModelChange)="onLocationChange($event)" name="locationId" [disabled]="locationsLoading || !locations.length">
-        <option [ngValue]="null">Lokasyon seçin</option>
-        <option *ngFor="let location of locations" [ngValue]="location.id">{{ location.displayName }} · #{{ location.id }}</option>
-      </select>
-      <button type="button" class="ui-btn" (click)="loadLocations()" [disabled]="locationsLoading">Yenile</button>
-    </div>
-    <p class="hint" *ngIf="locationsLoading">Lokasyonlar yükleniyor…</p>
-    <p class="hint" *ngIf="!locationsLoading && !locations.length">Aktif lokasyon bulunamadı veya lokasyon listesi yüklenemedi.</p>
-  </section>
 
   <div *ngIf="errorMessage" class="alert alert-error" role="alert">{{ errorMessage }}</div>
   <div *ngIf="successMessage" class="alert alert-success" role="status">{{ successMessage }}</div>
@@ -36,75 +23,30 @@
     <div class="section-heading"><h2 id="create-title">Yeni Personel</h2><button type="button" class="text-button" (click)="formVisible = false">Kapat</button></div>
     <form (ngSubmit)="createStaff()" #staffForm="ngForm">
       <div class="form-grid">
-        <div class="field">
-          <label for="staffUsername">Kullanıcı adı</label>
-          <input id="staffUsername" class="control" name="username" [(ngModel)]="newStaff.username" autocomplete="off" minlength="3" maxlength="80" required />
-          <small>3–80 karakter; harf, rakam, nokta, alt çizgi ve tire kullanın.</small>
-        </div>
-        <div class="field">
-          <label for="staffDisplayName">Görünen ad</label>
-          <input id="staffDisplayName" class="control" name="displayName" [(ngModel)]="newStaff.displayName" maxlength="120" required />
-        </div>
-        <div class="field">
-          <label for="staffPassword">İlk şifre</label>
-          <input id="staffPassword" class="control" type="password" name="password" [(ngModel)]="newStaff.password" minlength="6" maxlength="72" autocomplete="new-password" required />
-          <small>En az 6 karakter. Şifre güvenli biçimde hash'lenir ve oluşturulduktan sonra tekrar gösterilmez.</small>
-        </div>
-        <div class="field">
-          <label for="staffCreateLocation">Lokasyon (isteğe bağlı)</label>
-          <select id="staffCreateLocation" class="control" name="createLocation" [(ngModel)]="newStaff.locationId" [disabled]="locationsLoading">
-            <option [ngValue]="undefined">Şimdilik atama yapma</option>
-            <option *ngFor="let location of locations" [ngValue]="location.id">{{ location.displayName }} · #{{ location.id }}</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="staffCreateRole">Rol (isteğe bağlı)</label>
-          <select id="staffCreateRole" class="control" name="createRole" [(ngModel)]="newStaff.role">
-            <option [ngValue]="undefined">Şimdilik atama yapma</option>
-            <option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option>
-          </select>
-        </div>
-        <p class="hint">Lokasyon ve rolü birlikte seçerseniz personel doğrudan atanır. İkisini de boş bırakırsanız hesap atama bekleyenlere eklenir ve atama yapılana kadar giriş yapamaz.</p>
+        <div class="field"><label for="staffUsername">Kullanıcı adı</label><input id="staffUsername" class="control" name="username" [(ngModel)]="newStaff.username" minlength="3" maxlength="80" required /></div>
+        <div class="field"><label for="staffDisplayName">Görünen ad</label><input id="staffDisplayName" class="control" name="displayName" [(ngModel)]="newStaff.displayName" maxlength="120" required /></div>
+        <div class="field"><label for="staffPassword">İlk şifre</label><input id="staffPassword" class="control" type="password" name="password" [(ngModel)]="newStaff.password" minlength="6" maxlength="72" autocomplete="new-password" required /><small>En az 6 karakter.</small></div>
+        <div class="field"><label for="staffCreateRole">Rol <span aria-hidden="true">*</span></label><select id="staffCreateRole" class="control" name="role" [(ngModel)]="newStaff.role" required><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
       </div>
+      <p class="hint">Personel hesabı lokasyona bağlanmaz. Erişim alanını rolü belirler.</p>
       <div class="form-actions"><button type="submit" class="ui-btn" [disabled]="saving || staffForm.invalid">{{ saving ? 'Kaydediliyor…' : 'Personeli Oluştur' }}</button></div>
     </form>
-  </section>
-
-  <section *ngIf="unassignedStaff.length" class="card staff-list" aria-label="Atama bekleyen personel">
-    <div class="section-heading"><h2>Lokasyon Ataması Bekleyenler</h2><span class="hint">{{ unassignedStaff.length }} hesap</span></div>
-    <article class="staff-row" *ngFor="let member of unassignedStaff">
-      <div class="staff-identity"><strong>{{ member.displayName }}</strong><span>@{{ member.username }}</span><span class="status">Atama bekliyor</span></div>
-      <div class="staff-role">
-        <div class="field"><label [attr.for]="'unassigned-role-' + member.id">Atanacak rol</label>
-          <select class="control" [id]="'unassigned-role-' + member.id" [name]="'unassigned-role-' + member.id" [(ngModel)]="selectedRoles[member.id]">
-            <option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option>
-          </select>
-        </div>
-        <button type="button" class="ui-btn" (click)="assignUnassigned(member)" [disabled]="!locationId">Seçili lokasyona ata</button>
-      </div>
-    </article>
-    <p class="hint" *ngIf="!locationId">Atama yapmak için yukarıdan lokasyon seçin.</p>
   </section>
 
   <div *ngIf="loading" class="alert alert--loading" role="status">Personeller yükleniyor…</div>
   <section *ngIf="!loading && staff.length" class="card staff-list" aria-label="Personel listesi">
     <article class="staff-row" *ngFor="let member of staff">
-      <div class="staff-identity">
-        <strong>{{ member.displayName }}</strong>
-        <span>@{{ member.username }}</span>
-        <span class="status" [class.status-inactive]="!member.active">{{ member.active ? 'Aktif' : 'Pasif' }}</span>
-      </div>
-      <div *ngIf="isAdmin" class="staff-edit">
+      <div class="staff-identity"><strong>{{ member.displayName }}</strong><span>@{{ member.username }}</span><span class="status" [class.status-inactive]="!member.active">{{ member.active ? 'Aktif' : 'Pasif' }}</span></div>
+      <div class="staff-edit" *ngIf="isAdmin">
         <div class="field"><label [attr.for]="'display-' + member.id">Görünen ad</label><input class="control" [id]="'display-' + member.id" [name]="'display-' + member.id" [(ngModel)]="editingNames[member.id]" /></div>
         <button type="button" class="ui-btn ui-btn--secondary" (click)="saveDisplayName(member)" [disabled]="!member.active">Adı Kaydet</button>
       </div>
       <div class="staff-role">
-        <div class="field"><label [attr.for]="'role-' + member.id">Bu lokasyondaki rol</label><select class="control" [id]="'role-' + member.id" [name]="'role-' + member.id" [(ngModel)]="selectedRoles[member.id]" [disabled]="!member.active"><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
+        <div class="field"><label [attr.for]="'role-' + member.id">Rol</label><select class="control" [id]="'role-' + member.id" [name]="'role-' + member.id" [(ngModel)]="selectedRoles[member.id]" [disabled]="!member.active"><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
         <button type="button" class="ui-btn ui-btn--secondary" (click)="changeRole(member)" [disabled]="!member.active">Rolü Kaydet</button>
       </div>
       <div *ngIf="isAdmin" class="staff-actions"><button type="button" class="ui-btn ui-btn--danger" (click)="deactivate(member)" [disabled]="!member.active">Pasife Al</button></div>
-      <small class="location-name">{{ member.locationName || ('Lokasyon #' + member.locationId) }}</small>
     </article>
   </section>
-  <div *ngIf="!loading && locationId && staff.length === 0 && !errorMessage" class="empty-state">Bu lokasyonda personel kaydı bulunamadı.</div>
+  <div *ngIf="!loading && !staff.length && !errorMessage" class="empty-state">Henüz personel kaydı bulunmuyor.</div>
 </main>
