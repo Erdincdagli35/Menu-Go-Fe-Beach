@@ -106,3 +106,5 @@
 .notification-read { min-height: var(--tap); padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .notification-empty, .notification-error { margin: var(--s-3) 0 0; color: var(--ink-muted); font-size: .875rem; }
 .notification-error { color: var(--err-fg); }
+
+.notification-tools{display:flex;align-items:center;gap:.65rem}.notification-connection{display:inline-flex;align-items:center;gap:.45rem;color:var(--ink-muted);font-size:.78rem;font-weight:650;white-space:nowrap}.connection-dot{width:8px;height:8px;border-radius:50%;background:#b7791f}.notification-connection.is-live .connection-dot{background:#3f7a45}@media(max-width:560px){.notification-tools{width:100%;justify-content:space-between}}
