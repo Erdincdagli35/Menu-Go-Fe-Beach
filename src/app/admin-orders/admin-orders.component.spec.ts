@@ -22,12 +22,14 @@ describe('AdminOrdersComponent', () => {
     ({ content, page: 0, size: 20, totalElements: content.length, totalPages });
 
   function setup(listResult = of(page([order(1, 'NEW'), order(2, 'DELIVERED')]))) {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead', 'openNotificationStream']);
     service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' as const }));
     service.list.and.returnValue(listResult);
     service.listPreparation.and.returnValue(of({ content: [] }));
     service.listNotifications.and.returnValue(of({ content: [], unreadCount: 0 }));
+    service.openNotificationStream.and.returnValue({ onopen: null, onerror: null, addEventListener: jasmine.createSpy('addEventListener'), close: jasmine.createSpy('close') } as unknown as EventSource);
     service.markNotificationRead.and.returnValue(of(void 0));
+    service.openNotificationStream.and.returnValue({ onopen: null, onerror: null, addEventListener: jasmine.createSpy('addEventListener'), close: jasmine.createSpy('close') } as unknown as EventSource);
     TestBed.configureTestingModule({
       declarations: [AdminOrdersComponent],
       imports: [FormsModule],
@@ -42,7 +44,7 @@ describe('AdminOrdersComponent', () => {
   }
 
   it('loads the notification inbox and unread count', () => {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead', 'openNotificationStream']);
     service.getCurrentUser.and.returnValue(of({ authenticated: true, username: 'admin', role: 'ADMIN' }));
     service.list.and.returnValue(of(page([])));
     service.listPreparation.and.returnValue(of({ content: [] }));
@@ -64,7 +66,7 @@ describe('AdminOrdersComponent', () => {
   });
 
   it('locks a kitchen staff session to its own preparation queue', () => {
-    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead']);
+    service = jasmine.createSpyObj<OrderService>('OrderService', ['getCurrentUser', 'list', 'listPreparation', 'updateStatus', 'listNotifications', 'markNotificationRead', 'openNotificationStream']);
     service.getCurrentUser.and.returnValue(of({
       authenticated: true, username: 'kitchen.user', displayName: 'Kitchen User',
       role: 'KITCHEN' as const, locationId: 7, locationName: 'Şemsiye 07'
