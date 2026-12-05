@@ -103,7 +103,7 @@ export class AdminStaffComponent implements OnInit {
     if (!role || role === member.role) return;
     this.staffService.updateRole(member.id, role).subscribe({
       next: updated => { this.replaceMember(updated); this.successMessage = 'Personel rolü güncellendi.'; },
-      error: err => { this.selectedRoles[member.id] = member.role; this.errorMessage = this.describeError(err); }
+      error: err => { this.selectedRoles[member.id] = member.role || ''; this.errorMessage = this.describeError(err); }
     });
   }
 
