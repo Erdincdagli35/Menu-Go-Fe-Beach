@@ -43,7 +43,11 @@ export class LoginPageComponent implements OnInit {
   }
 
   login(): void {
-    if (this.loginLoading || !this.username.trim() || !this.password) {\n      this.loginError = true;\n      this.loginMessage = 'Kullanıcı adı ve şifre gereklidir.';\n      return;\n    }
+    if (this.loginLoading || !this.username.trim() || !this.password) {
+      this.loginError = true;
+      this.loginMessage = 'Kullanıcı adı ve şifre gereklidir.';
+      return;
+    }
 
     this.loginLoading = true;
     this.loginError = false;
@@ -55,9 +59,7 @@ export class LoginPageComponent implements OnInit {
         const headers = new HttpHeaders({ 'X-XSRF-TOKEN': csrf.token });
         const isStaff = this.loginMode === 'STAFF';
         const endpoint = isStaff ? `${this.authUrl}/staff/login` : `${this.authUrl}/login`;
-        const payload = isStaff
-          ? { username: this.username.trim(), password: this.password }
-          : { username: this.username.trim(), password: this.password };
+        const payload = { username: this.username.trim(), password: this.password };
 
         this.http.post<LoginResponse>(endpoint, payload, { headers, withCredentials: true }).subscribe({
           next: response => {
