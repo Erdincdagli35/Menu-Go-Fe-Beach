@@ -10,11 +10,6 @@ interface LoginResponse {
   locationId?: number;
   locationName?: string;
 }
-interface LocationOption {
-  id: number;
-  displayName: string;
-  locationType: string;
-}
 type LoginMode = 'ADMIN' | 'STAFF';
 
 @Component({
@@ -26,9 +21,6 @@ export class LoginPageComponent implements OnInit {
   username = '';
   password = '';
   loginMode: LoginMode = 'ADMIN';
-  locations: LocationOption[] = [];
-  selectedLocationId: number | null = null;
-  locationsLoading = false;
   loginError = false;
   loginBlocked = false;
   loginMessage = '';
@@ -48,33 +40,10 @@ export class LoginPageComponent implements OnInit {
     this.loginError = false;
     this.loginBlocked = false;
     this.loginMessage = '';
-    if (mode === 'STAFF' && this.locations.length === 0) this.loadLocations();
-  }
-
-  private loadLocations(): void {
-    this.locationsLoading = true;
-    this.http.get<LocationOption[]>(`${this.apiUrl}/public/locations`).subscribe({
-      next: locations => {
-        this.locations = locations;
-        this.locationsLoading = false;
-        if (locations.length === 1) this.selectedLocationId = locations[0].id;
-      },
-      error: () => {
-        this.locationsLoading = false;
-        this.loginError = true;
-        this.loginMessage = 'Lokasyon listesi alınamadı. Lütfen tekrar deneyin.';
-      }
-    });
   }
 
   login(): void {
-    if (this.loginLoading || !this.username.trim() || !this.password
-        || (this.loginMode === 'STAFF' && !this.selectedLocationId)) {
-      this.loginError = true;
-      this.loginMessage = this.loginMode === 'STAFF' && !this.selectedLocationId
-        ? 'Lütfen çalıştığınız lokasyonu seçin.' : 'Kullanıcı adı ve şifre gereklidir.';
-      return;
-    }
+    if (this.loginLoading || !this.username.trim() || !this.password) {\n      this.loginError = true;\n      this.loginMessage = 'Kullanıcı adı ve şifre gereklidir.';\n      return;\n    }
 
     this.loginLoading = true;
     this.loginError = false;
@@ -87,7 +56,7 @@ export class LoginPageComponent implements OnInit {
         const isStaff = this.loginMode === 'STAFF';
         const endpoint = isStaff ? `${this.authUrl}/staff/login` : `${this.authUrl}/login`;
         const payload = isStaff
-          ? { username: this.username.trim(), password: this.password, locationId: this.selectedLocationId }
+          ? { username: this.username.trim(), password: this.password }
           : { username: this.username.trim(), password: this.password };
 
         this.http.post<LoginResponse>(endpoint, payload, { headers, withCredentials: true }).subscribe({
@@ -127,7 +96,7 @@ export class LoginPageComponent implements OnInit {
     this.loginMessage = error.status === 401
       ? 'Kullanıcı adı veya şifre hatalı.'
       : error.status === 400
-        ? 'Kullanıcı adı, şifre ve lokasyon bilgilerini kontrol edin.'
+        ? 'Kullanıcı adı ve şifre bilgilerini kontrol edin.'
         : 'Giriş sırasında bir hata oluştu. Lütfen tekrar deneyin.';
   }
 
