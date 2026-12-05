@@ -21,6 +21,7 @@ export class AdminStaffComponent implements OnInit {
   locationId: number | null = null;
   locationsLoading = false;
   staff: StaffMember[] = [];
+  unassignedStaff: StaffMember[] = [];
   loading = false;
   saving = false;
   errorMessage = '';
@@ -31,8 +32,7 @@ export class AdminStaffComponent implements OnInit {
     username: '',
     password: '',
     displayName: '',
-    locationId: 0,
-    role: 'WAITER'
+    role: undefined
   };
 
   editingNames: Record<number, string> = {};
@@ -54,6 +54,7 @@ export class AdminStaffComponent implements OnInit {
           } as LocationResolution];
           this.locationId = profile.locationId;
           this.loadStaff();
+          this.loadUnassigned();
         } else if (profile.role === 'ADMIN') {
           this.loadLocations();
         } else {
@@ -72,8 +73,20 @@ export class AdminStaffComponent implements OnInit {
         this.locationsLoading = false;
         if (!this.locationId && locations.length) this.locationId = locations[0].id;
         if (this.locationId) this.loadStaff();
+        this.loadUnassigned();
       },
       error: err => { this.locationsLoading = false; this.errorMessage = this.describeError(err); }
+    });
+  }
+
+  loadUnassigned(): void {
+    if (!this.isAdmin && !this.isManager) return;
+    this.staffService.listUnassigned().subscribe({
+      next: staff => {
+        this.unassignedStaff = staff;
+        staff.forEach(member => this.selectedRoles[member.id] = 'WAITER');
+      },
+      error: err => this.errorMessage = this.describeError(err)
     });
   }
 
@@ -97,7 +110,7 @@ export class AdminStaffComponent implements OnInit {
         this.staff = staff;
         this.staff.forEach(member => {
           this.editingNames[member.id] = member.displayName;
-          this.selectedRoles[member.id] = member.role;
+          if (member.role) this.selectedRoles[member.id] = member.role;
         });
         this.loading = false;
       },
@@ -115,23 +128,20 @@ export class AdminStaffComponent implements OnInit {
       username: '',
       password: '',
       displayName: '',
-      locationId: this.locationId || 0,
-      role: 'WAITER'
+      role: undefined
     };
   }
 
   createStaff(): void {
-    if (this.saving || !this.locationId || !this.newStaff.username.trim()
+    if (this.saving || !this.newStaff.username.trim()
       || !this.newStaff.displayName.trim() || this.newStaff.password.length < 12) {
-      this.errorMessage = 'Kullanıcı adı, görünen ad, en az 12 karakterli şifre ve lokasyon gereklidir.';
+      this.errorMessage = 'Kullanıcı adı, görünen ad ve en az 12 karakterli şifre gereklidir.';
       return;
     }
     const request: CreateStaffRequest = {
       username: this.newStaff.username.trim().toLowerCase(),
       password: this.newStaff.password,
-      displayName: this.newStaff.displayName.trim(),
-      locationId: this.locationId,
-      role: this.newStaff.role
+      displayName: this.newStaff.displayName.trim()
     };
     this.saving = true;
     this.errorMessage = '';
@@ -140,13 +150,29 @@ export class AdminStaffComponent implements OnInit {
         this.saving = false;
         this.formVisible = false;
         this.newStaff.password = '';
-        this.loadStaff();
-        this.successMessage = 'Personel oluşturuldu.';
+        this.loadUnassigned();
+        this.successMessage = 'Personel hesabı oluşturuldu. Giriş yapabilmesi için lokasyon ve rol atayın.';
       },
       error: err => {
         this.saving = false;
         this.errorMessage = this.describeError(err);
       }
+    });
+  }
+
+  assignUnassigned(member: StaffMember): void {
+    if (!this.locationId) {
+      this.errorMessage = 'Atama yapmak için önce lokasyon seçin.';
+      return;
+    }
+    const role = this.selectedRoles[member.id] || 'WAITER';
+    this.staffService.assignRole(member.id, this.locationId, role).subscribe({
+      next: () => {
+        this.unassignedStaff = this.unassignedStaff.filter(item => item.id !== member.id);
+        this.loadStaff();
+        this.successMessage = member.displayName + ' personeli lokasyona atandı.';
+      },
+      error: err => this.errorMessage = this.describeError(err)
     });
   }
 
@@ -164,14 +190,14 @@ export class AdminStaffComponent implements OnInit {
 
   changeRole(member: StaffMember): void {
     const role = this.selectedRoles[member.id];
-    if (!role || role === member.role) { return; }
+    if (!role || !member.locationId || role === member.role) { return; }
     this.staffService.assignRole(member.id, member.locationId, role).subscribe({
       next: updated => {
         this.replaceMember(updated);
         this.successMessage = 'Lokasyon rolü güncellendi.';
       },
       error: err => {
-        this.selectedRoles[member.id] = member.role;
+        if (member.role) this.selectedRoles[member.id] = member.role;
         this.errorMessage = this.describeError(err);
       }
     });
@@ -191,7 +217,7 @@ export class AdminStaffComponent implements OnInit {
   private replaceMember(updated: StaffMember): void {
     this.staff = this.staff.map(member => member.id === updated.id ? updated : member);
     this.editingNames[updated.id] = updated.displayName;
-    this.selectedRoles[updated.id] = updated.role;
+    if (updated.role) this.selectedRoles[updated.id] = updated.role;
   }
 
   private describeError(err: any): string {
