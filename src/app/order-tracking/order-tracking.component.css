@@ -8,3 +8,17 @@
 .status-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
 .tracking-help { color: var(--ink-muted); }
 .back-link { justify-self: start; text-decoration: none; display: inline-flex; align-items: center; }
+
+
+/* Guest order status experience */
+.tracking-page { min-height: 100vh; min-height: 100dvh; padding-block: clamp(2rem,8vh,5rem); background: radial-gradient(ellipse at 15% 12%,rgba(224,166,155,.2),transparent 38%); }
+.tracking-card { width: min(100%,560px); padding: clamp(1.25rem,4vw,2.5rem); border-radius: 24px; box-shadow: var(--shadow-2); gap: 1.15rem; }
+.eyebrow { letter-spacing: .16em; font-size: .7rem; font-weight: 800; }
+.tracking-card .page-title { font-size: clamp(2rem,5vw,2.6rem); letter-spacing: -.035em; }
+.order-number { margin: 0; font-weight: 700; font-size: .95rem; }
+.tracking-status { min-height: 76px; border-radius: 16px; padding: 1.25rem; font-size: 1.3rem; }
+.status-dot { width: 13px; height: 13px; box-shadow: 0 0 0 6px rgba(75,91,55,.12); }
+.tracking-help { margin: 0; line-height: 1.6; }
+.tracking-time { margin: 0; font-size: .85rem; }
+.back-link { min-height: 48px; border-radius: 11px; }
+
