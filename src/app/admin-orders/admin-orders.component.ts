@@ -49,7 +49,7 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
         if (user.role === 'BAR' || user.role === 'KITCHEN') this.activeView = user.role;
         if (user.role === 'WAITER') this.statusFilter = 'READY';
         this.load();
-        // The backend applies role/location/station scoping and principal-specific read state.
+        // The backend applies role/station permissions; operational queues span all locations.
         this.loadNotifications();
         this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
       },
@@ -186,7 +186,7 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   allowedTransitions(order: Order): OrderStatus[] {
-    if (this.isAdmin) return ORDER_TRANSITIONS[order.status] ?? [];
+    if (this.isAdmin || this.currentUser?.role === 'MANAGER') return ORDER_TRANSITIONS[order.status] ?? [];
     if (this.currentUser?.role === 'WAITER' && order.status === 'READY') return ['DELIVERED'];
     return [];
   }
