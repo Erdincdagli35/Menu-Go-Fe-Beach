@@ -90,6 +90,11 @@ export class OrderService {
     );
   }
 
+  /** Authenticated server-push stream; payloads are invalidation hints only. */
+  openNotificationStream(): EventSource {
+    return new EventSource(`${this.apiURL}/admin/notifications/stream`, { withCredentials: true });
+  }
+
   listNotifications(limit = 30): Observable<NotificationInbox> {
     const params = new HttpParams().set('limit', limit);
     return this.http.get<NotificationInbox>(`${this.apiURL}/admin/notifications`, { params, withCredentials: true });

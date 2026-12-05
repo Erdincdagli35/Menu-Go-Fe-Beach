@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 
@@ -35,9 +35,11 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   unreadNotificationCount = 0;
   notificationError = '';
   notificationLoading = false;
+  notificationLive = false;
   private notificationPoll?: Subscription;
+  private notificationStream?: EventSource;
 
-  constructor(private orderService: OrderService, private router: Router) {}
+  constructor(private orderService: OrderService, private router: Router, private zone: NgZone) {}
 
   ngOnInit(): void {
     this.isLoading = true;
@@ -51,7 +53,16 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
         this.load();
         // The backend applies role/station permissions; operational queues span all locations.
         this.loadNotifications();
-        this.notificationPoll = interval(20000).subscribe(() => this.loadNotifications(true));
+        // SSE delivers changes immediately; the slower poll is retained as a recovery safety net.
+        this.notificationStream = this.orderService.openNotificationStream();
+        this.notificationStream.onopen = () => this.zone.run(() => this.notificationLive = true);
+        this.notificationStream.onerror = () => this.zone.run(() => this.notificationLive = false);
+        this.notificationStream.addEventListener('notification', () => this.zone.run(() => {
+          this.notificationLive = true;
+          this.loadNotifications(true);
+          this.load();
+        }));
+        this.notificationPoll = interval(30000).subscribe(() => { this.loadNotifications(true); this.load(); });
       },
       error: err => {
         this.isLoading = false;
@@ -63,6 +74,7 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.notificationPoll?.unsubscribe();
+    this.notificationStream?.close();
   }
 
   loadNotifications(silent = false): void {

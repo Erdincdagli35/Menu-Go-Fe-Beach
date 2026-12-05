@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Subscription, interval, startWith, switchMap } from 'rxjs';
+import { EMPTY, Subscription, catchError, exhaustMap, interval, startWith } from 'rxjs';
 import { OrderStatus, TrackedOrder } from '../model/order';
 import { OrderService } from '../service/order-service';
 
@@ -27,12 +27,18 @@ export class OrderTrackingComponent implements OnInit, OnDestroy {
       this.error = 'Bu sipariş bu tarayıcı oturumunda bulunamadı. Sipariş QR ekranından tekrar açın.';
       return;
     }
-    this.polling = interval(10000).pipe(
+    // Keep the guest order detail near-live without overlapping slow requests.
+    this.polling = interval(3000).pipe(
       startWith(0),
-      switchMap(() => this.orders.trackOrder(this.orderId, token))
+      exhaustMap(() => this.orders.trackOrder(this.orderId, token).pipe(
+        catchError(() => {
+          this.loading = false;
+          this.error = 'Bağlantı bekleniyor. Sipariş durumu otomatik yeniden denenecek.';
+          return EMPTY;
+        })
+      ))
     ).subscribe({
-      next: value => { this.order = value; this.loading = false; this.error = ''; },
-      error: () => { this.loading = false; this.error = 'Sipariş durumu alınamadı. Lütfen tekrar deneyin.'; }
+      next: value => { this.order = value; this.loading = false; this.error = ''; }
     });
   }
 
