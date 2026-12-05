@@ -23,3 +23,11 @@
   .translations { grid-template-columns: 1fr 1fr; }
   .form-actions { flex-direction: row; justify-content: flex-end; }
 }
+
+
+.form-card { border-radius: 18px; box-shadow: var(--shadow-1); padding: clamp(1rem,2.5vw,1.75rem); }
+.dropdown-toggle, .control { border-radius: 10px; }
+.dropdown-menu { border-radius: 12px; }
+.translation { border-radius: 14px; padding: 1rem 1rem .35rem; }
+.form-actions .ui-btn { min-height: 48px; border-radius: 11px; }
+
