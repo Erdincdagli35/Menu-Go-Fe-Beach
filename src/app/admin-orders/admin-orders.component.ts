@@ -53,7 +53,16 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
         this.load();
         // The backend applies role/station permissions; operational queues span all locations.
         this.loadNotifications();
-        // SSE delivers changes immediately; the slower poll is retained as a recovery safety net.\n        this.notificationStream = this.orderService.openNotificationStream();\n        this.notificationStream.onopen = () => this.zone.run(() => this.notificationLive = true);\n        this.notificationStream.onerror = () => this.zone.run(() => this.notificationLive = false);\n        this.notificationStream.addEventListener('notification', () => this.zone.run(() => {\n          this.notificationLive = true;\n          this.loadNotifications(true);\n          this.load();\n        }));\n        this.notificationPoll = interval(30000).subscribe(() => { this.loadNotifications(true); this.load(); });
+        // SSE delivers changes immediately; the slower poll is retained as a recovery safety net.
+        this.notificationStream = this.orderService.openNotificationStream();
+        this.notificationStream.onopen = () => this.zone.run(() => this.notificationLive = true);
+        this.notificationStream.onerror = () => this.zone.run(() => this.notificationLive = false);
+        this.notificationStream.addEventListener('notification', () => this.zone.run(() => {
+          this.notificationLive = true;
+          this.loadNotifications(true);
+          this.load();
+        }));
+        this.notificationPoll = interval(30000).subscribe(() => { this.loadNotifications(true); this.load(); });
       },
       error: err => {
         this.isLoading = false;
@@ -64,7 +73,8 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.notificationPoll?.unsubscribe();\n    this.notificationStream?.close();
+    this.notificationPoll?.unsubscribe();
+    this.notificationStream?.close();
   }
 
   loadNotifications(silent = false): void {
