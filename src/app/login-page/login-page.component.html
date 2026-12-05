@@ -2,7 +2,7 @@
   <section class="login-card card" aria-labelledby="login-title">
     <img class="login-logo" src="assets/logo.jpg" alt="Teras Otel Zakkum" width="96" height="96" />
     <h1 id="login-title">{{ loginMode === 'ADMIN' ? 'Yönetici Paneli' : 'Personel Paneli' }}</h1>
-    <p class="subtitle">{{ loginMode === 'ADMIN' ? 'Yönetici girişi' : 'Görev ve lokasyon yetkisiyle giriş' }}</p>
+    <p class="subtitle">{{ loginMode === 'ADMIN' ? 'Yönetici girişi' : 'Atanmış görev ve lokasyon yetkisiyle giriş' }}</p>
 
     <div class="login-mode-switch" role="group" aria-label="Giriş türü">
       <button type="button" class="ui-btn" [class.ui-btn--secondary]="loginMode !== 'ADMIN'"
@@ -24,23 +24,11 @@
                autocomplete="current-password" required />
       </div>
 
-      <div class="field" *ngIf="loginMode === 'STAFF'">
-        <label for="staff-location">Çalışma Lokasyonu</label>
-        <select id="staff-location" class="control" name="locationId" [(ngModel)]="selectedLocationId"
-                [disabled]="locationsLoading || locations.length === 0" required>
-          <option [ngValue]="null">{{ locationsLoading ? 'Lokasyonlar yükleniyor...' : 'Lokasyon seçin' }}</option>
-          <option *ngFor="let location of locations" [ngValue]="location.id">
-            {{ location.displayName }} · {{ location.locationType }}
-          </option>
-        </select>
-        <small *ngIf="!locationsLoading && locations.length === 0">Aktif lokasyon bulunamadı.</small>
-      </div>
-
       <p class="error field-error" *ngIf="loginError" role="alert">{{ loginMessage }}</p>
       <p class="notice field-notice" *ngIf="loginBlocked" role="alert">{{ loginMessage }}</p>
 
       <button type="submit" class="ui-btn ui-btn--block login-btn"
-              [disabled]="loginLoading || loginBlocked || (loginMode === 'STAFF' && (locationsLoading || locations.length === 0))">
+              [disabled]="loginLoading || loginBlocked">
         {{ loginLoading ? "Kontrol ediliyor…" : "Giriş Yap" }}
       </button>
       <button type="button" class="ui-btn ui-btn--secondary ui-btn--block cancel-btn" (click)="cancel()">
