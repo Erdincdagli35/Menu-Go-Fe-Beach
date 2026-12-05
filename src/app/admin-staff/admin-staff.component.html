@@ -26,7 +26,7 @@
         <div class="field"><label for="staffUsername">Kullanıcı adı</label><input id="staffUsername" class="control" name="username" [(ngModel)]="newStaff.username" minlength="3" maxlength="80" required /></div>
         <div class="field"><label for="staffDisplayName">Görünen ad</label><input id="staffDisplayName" class="control" name="displayName" [(ngModel)]="newStaff.displayName" maxlength="120" required /></div>
         <div class="field"><label for="staffPassword">İlk şifre</label><input id="staffPassword" class="control" type="password" name="password" [(ngModel)]="newStaff.password" minlength="6" maxlength="72" autocomplete="new-password" required /><small>En az 6 karakter.</small></div>
-        <div class="field"><label for="staffCreateRole">Rol <span aria-hidden="true">*</span></label><select id="staffCreateRole" class="control" name="role" [(ngModel)]="newStaff.role" required><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
+        <div class="field"><label for="staffCreateRole">Rol <span aria-hidden="true">*</span></label><select id="staffCreateRole" class="control" name="role" [(ngModel)]="newStaff.role" required><option value="">Rol seçin</option><option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option></select></div>
       </div>
       <p class="hint">Personel hesabı lokasyona bağlanmaz. Erişim alanını rolü belirler.</p>
       <div class="form-actions"><button type="submit" class="ui-btn" [disabled]="saving || staffForm.invalid">{{ saving ? 'Kaydediliyor…' : 'Personeli Oluştur' }}</button></div>
