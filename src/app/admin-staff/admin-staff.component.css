@@ -36,3 +36,26 @@
   .staff-row { grid-template-columns:minmax(150px,1fr) minmax(230px,1.5fr) minmax(220px,1.5fr) auto; align-items:center; }
   .location-name { grid-column:1/-1; }
 }
+
+
+/* Modern staff management */
+.staff-page { gap: 1.25rem; }
+.staff-page > .page-head { padding: 1.25rem; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(120deg,var(--surface),var(--surface-2)); }
+.create-panel { border-radius: 18px; padding: clamp(1rem,2.5vw,1.75rem); box-shadow: var(--shadow-1); }
+.section-heading { padding-bottom: .85rem; border-bottom: 1px solid var(--line); }
+.section-heading h2 { font-size: 1.35rem; }
+.form-grid { gap: 1rem; }
+.staff-list { border-radius: 18px; box-shadow: var(--shadow-1); }
+.staff-row { padding: 1.15rem; transition: background .15s ease; }
+.staff-row:hover { background: var(--surface-2); }
+.staff-identity { align-content: center; }
+.staff-identity strong { font-size: 1rem; color: var(--leaf-950); }
+.staff-identity > span:not(.status) { font-size: .8125rem; }
+.status { padding: 5px 11px; border-radius: 999px; }
+.staff-edit, .staff-role { align-items: end; gap: .65rem; }
+.staff-edit .ui-btn, .staff-role .ui-btn, .staff-actions .ui-btn { border-radius: 10px; }
+.empty-state { border: 1px dashed var(--line-strong); border-radius: 18px; padding: 2.5rem 1rem; }
+@media (min-width:768px) {
+ .staff-row { grid-template-columns:minmax(170px,1fr) minmax(250px,1.35fr) minmax(230px,1.25fr) auto; gap: 1rem; }
+}
+

@@ -46,6 +46,7 @@ describe('MenuCreateComponent', () => {
     component.form.setValue({
       price: 232,
       imageUrl: '',
+      unitLabel: 'adet',
       beachCategory: BeachCategory.Burgers,
       preparationStation: 'KITCHEN',
       translations: [
@@ -60,6 +61,7 @@ describe('MenuCreateComponent', () => {
     expect(menuService.create).toHaveBeenCalledWith({
       price: 232,
       imageUrl: '',
+      unitLabel: 'adet',
       beachCategory: BeachCategory.Burgers,
       translations: [
         { lang: 'TR', name: 'Burger', description: 'Türkçe açıklama' },
@@ -92,6 +94,7 @@ describe('MenuCreateComponent', () => {
     component.form.setValue({
       price: 100,
       imageUrl: '',
+      unitLabel: 'adet',
       beachCategory: 'Snacks',
       preparationStation: 'KITCHEN',
       translations: [
