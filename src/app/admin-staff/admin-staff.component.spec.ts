@@ -43,7 +43,7 @@ describe('AdminStaffComponent', () => {
   });
 
   it('does not submit a staff record with a missing role', () => {
-    component.newStaff = { username: 'waiter.one', password: 'waiter1', displayName: 'Waiter One', role: null as any };
+    component.newStaff = { username: 'waiter.one', password: 'waiter1', displayName: 'Waiter One', role: '' };
     component.createStaff();
     expect(staffService.create).not.toHaveBeenCalled();
     expect(component.errorMessage).toContain('rol');
