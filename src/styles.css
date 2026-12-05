@@ -218,11 +218,3 @@ textarea.control, textarea.form-control { min-height: 5.5rem; resize: vertical; 
 .build-stamp { display:block; margin-top:0.35rem; color:var(--ink-muted); font-size:0.6875rem; letter-spacing:0.035em; font-variant-numeric:tabular-nums; opacity:.82; overflow-wrap:anywhere; }
 .field-hint { color:var(--ink-muted); font-size:.8125rem; line-height:1.45; }
 .item-row__image { width:72px; height:64px; object-fit:cover; border-radius:var(--r-sm); background:var(--surface-2); flex:none; }
-
-
-/* Live notification connection */
-.notification-tools { display:flex; align-items:center; gap:.65rem; }
-.notification-connection { display:inline-flex; align-items:center; gap:.45rem; color:var(--ink-muted); font-size:.78rem; font-weight:650; white-space:nowrap; }
-.connection-dot { width:8px; height:8px; border-radius:50%; background:#b7791f; box-shadow:0 0 0 3px rgba(183,121,31,.12); }
-.notification-connection.is-live .connection-dot { background:#3f7a45; box-shadow:0 0 0 3px rgba(63,122,69,.14); }
-@media (max-width:560px) { .notification-tools { width:100%; justify-content:space-between; } }
