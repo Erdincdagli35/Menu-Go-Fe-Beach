@@ -39,3 +39,39 @@
 @media (min-width: 1440px) { .product-grid { grid-template-columns: repeat(3, 1fr); } .menu-layout { grid-template-columns: minmax(0, 1fr) 420px; } }
 .admin-link { white-space: nowrap; }
 @media (max-width: 479px) { .brand__text { display: none; } .admin-link { padding: 0 var(--s-3); } }
+
+
+/* Premium guest ordering experience */
+.menu-page > .page-head {
+ padding: clamp(1.25rem,3vw,2.25rem); border: 1px solid var(--line);
+ border-radius: 22px; background: linear-gradient(115deg,rgba(255,253,250,.98),rgba(230,235,220,.72));
+ box-shadow: var(--shadow-1); margin-bottom: 1.5rem;
+}
+.menu-page .page-title { font-size: clamp(2rem,4vw,3rem); letter-spacing: -.035em; }
+.menu-page .page-lead { letter-spacing: .12em; text-transform: uppercase; font-size: .75rem; font-weight: 750; }
+.category-nav button { border-radius: 999px; padding-inline: 1.1rem; transition: transform .15s ease, background .15s ease; }
+.category-nav button:active { transform: scale(.97); }
+.product-grid { gap: 1rem; }
+.product-card { border-radius: 18px; padding: .75rem; box-shadow: 0 5px 18px rgba(35,43,28,.055); transition: transform .18s ease, box-shadow .18s ease; }
+.product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.product-card__image { aspect-ratio: 5 / 4; border-radius: 13px; }
+.item-name { font-size: 1.08rem; letter-spacing: -.015em; }
+.item-description { line-height: 1.45; }
+.product-card__foot { border-top: 0; padding-top: .35rem; }
+.item-price { font-size: 1.2rem; }
+.cart { border-radius: 20px; box-shadow: var(--shadow-2); }
+.cart__title { font-size: 1.5rem; }
+.cart-qty { border-radius: 999px; overflow: hidden; }
+.cart-qty button { border-radius: 999px; }
+.cart-bar { background: rgba(255,253,250,.96); backdrop-filter: blur(14px); border-top-color: var(--line); }
+.cart-bar .ui-btn { border-radius: 14px; min-height: 52px; }
+.order-success { border-radius: 12px; }
+@media (min-width:600px) {
+ .product-grid { gap: 1.15rem; }
+ .product-card { padding: .9rem; }
+}
+@media (max-width:599px) {
+ .menu-page > .page-head { border-radius: 16px; }
+ .cart { margin-top: 1.25rem; }
+}
+
