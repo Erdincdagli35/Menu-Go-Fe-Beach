@@ -30,23 +30,23 @@ describe('LoginPageComponent', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('loads active locations and submits staff credentials with the selected location', () => {
+  it('submits staff credentials without requesting or selecting a location', () => {
     component.setLoginMode('STAFF');
-    const locations = httpMock.expectOne(`${api}/public/locations`);
-    expect(locations.request.method).toBe('GET');
-    locations.flush([{ id: 7, displayName: 'Şemsiye 07', locationType: 'UMBRELLA' }]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#staff-location')).toBeNull();
+    expect(httpMock.match(`${api}/public/locations`).length).toBe(0);
+
     component.username = 'barista.7';
     component.password = 'AtLeast12Chars!';
-    component.selectedLocationId = 7;
     component.login();
 
     const csrf = httpMock.expectOne(`${api}/auth/csrf`);
     csrf.flush({ token: 'csrf-token' });
     const login = httpMock.expectOne(`${api}/auth/staff/login`);
     expect(login.request.method).toBe('POST');
-    expect(login.request.body).toEqual({ username: 'barista.7', password: 'AtLeast12Chars!', locationId: 7 });
+    expect(login.request.body).toEqual({ username: 'barista.7', password: 'AtLeast12Chars!' });
     expect(login.request.withCredentials).toBeTrue();
-    login.flush({ authenticated: true, username: 'barista.7', role: 'BAR', locationId: 7 });
+    login.flush({ authenticated: true, username: 'barista.7', role: 'BAR' });
     expect(router.navigate).toHaveBeenCalledWith(['admin/orders']);
     expect(component.password).toBe('');
   });
