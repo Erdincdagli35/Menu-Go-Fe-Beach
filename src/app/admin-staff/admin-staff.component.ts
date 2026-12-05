@@ -32,6 +32,7 @@ export class AdminStaffComponent implements OnInit {
     username: '',
     password: '',
     displayName: '',
+    locationId: undefined,
     role: undefined
   };
 
@@ -128,30 +129,45 @@ export class AdminStaffComponent implements OnInit {
       username: '',
       password: '',
       displayName: '',
+      locationId: undefined,
       role: undefined
     };
   }
 
   createStaff(): void {
     if (this.saving || !this.newStaff.username.trim()
-      || !this.newStaff.displayName.trim() || this.newStaff.password.length < 12) {
-      this.errorMessage = 'Kullanıcı adı, görünen ad ve en az 12 karakterli şifre gereklidir.';
+      || !this.newStaff.displayName.trim() || this.newStaff.password.length < 6) {
+      this.errorMessage = 'Kullanıcı adı, görünen ad ve en az 6 karakterli şifre gereklidir.';
+      return;
+    }
+    const hasLocation = this.newStaff.locationId !== undefined && this.newStaff.locationId !== null;
+    const hasRole = !!this.newStaff.role;
+    if (hasLocation !== hasRole) {
+      this.errorMessage = 'Doğrudan atama için hem lokasyon hem rol seçin; atamayı sonraya bırakacaksanız ikisini de boş bırakın.';
       return;
     }
     const request: CreateStaffRequest = {
       username: this.newStaff.username.trim().toLowerCase(),
       password: this.newStaff.password,
-      displayName: this.newStaff.displayName.trim()
+      displayName: this.newStaff.displayName.trim(),
+      ...(hasLocation && hasRole ? {
+        locationId: this.newStaff.locationId!,
+        role: this.newStaff.role!
+      } : {})
     };
     this.saving = true;
     this.errorMessage = '';
+    this.successMessage = '';
     this.staffService.create(request).subscribe({
       next: () => {
         this.saving = false;
         this.formVisible = false;
         this.newStaff.password = '';
         this.loadUnassigned();
-        this.successMessage = 'Personel hesabı oluşturuldu. Giriş yapabilmesi için lokasyon ve rol atayın.';
+        if (request.locationId && request.locationId === this.locationId) this.loadStaff();
+        this.successMessage = request.locationId
+          ? 'Personel hesabı oluşturuldu ve seçilen lokasyon/role atandı.'
+          : 'Personel hesabı oluşturuldu. Giriş yapabilmesi için lokasyon ve rol atayın.';
       },
       error: err => {
         this.saving = false;
@@ -224,7 +240,12 @@ export class AdminStaffComponent implements OnInit {
     if (err?.status === 0) { return 'Sunucuya ulaşılamadı.'; }
     if (err?.status === 401 || err?.status === 403) { return 'Bu işlem için yetkiniz yok veya oturumunuz sona erdi.'; }
     if (err?.status === 409) { return 'İşlem mevcut kayıtlarla çakışıyor. Kullanıcı adı veya lokasyon/rol bilgisini kontrol edin.'; }
-    if (err?.status === 400) { return 'Girilen bilgiler geçersiz. Alanları kontrol edin.'; }
+    if (err?.status === 400) {
+      const detail = err?.error?.message || err?.error?.detail;
+      return typeof detail === 'string' && detail.trim()
+        ? detail
+        : 'Girilen bilgiler geçersiz. Kullanıcı adı, şifre, lokasyon ve rol alanlarını kontrol edin.';
+    }
     if (err?.status === 404) { return 'Personel veya lokasyon bulunamadı.'; }
     return 'İşlem tamamlanamadı. Lütfen tekrar deneyin.';
   }

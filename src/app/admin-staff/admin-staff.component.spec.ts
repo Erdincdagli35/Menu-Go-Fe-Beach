@@ -46,7 +46,7 @@ describe('AdminStaffComponent', () => {
     component.locationId = null;
     component.newStaff = {
       username: '  BAR.Team  ',
-      password: 'AtLeast12Chars!',
+      password: 'bar123',
       displayName: ' Bar Team '
     };
     staffService.create.and.returnValue(of({
@@ -58,8 +58,42 @@ describe('AdminStaffComponent', () => {
     component.createStaff();
 
     expect(staffService.create).toHaveBeenCalledWith({
-      username: 'bar.team', password: 'AtLeast12Chars!', displayName: 'Bar Team'
+      username: 'bar.team', password: 'bar123', displayName: 'Bar Team'
     });
     expect(component.formVisible).toBeFalse();
   });
+  it('creates and assigns staff immediately when both location and role are selected', () => {
+    component.newStaff = {
+      username: '  kitchen.one ',
+      password: 'kitchen1',
+      displayName: ' Kitchen One ',
+      locationId: 17,
+      role: 'KITCHEN'
+    };
+    staffService.create.and.returnValue(of({
+      id: 4, username: 'kitchen.one', displayName: 'Kitchen One', active: true,
+      locationId: 17, locationName: 'Test Location', role: 'KITCHEN',
+      createdAt: '', updatedAt: ''
+    }));
+
+    component.createStaff();
+
+    expect(staffService.create).toHaveBeenCalledWith({
+      username: 'kitchen.one', password: 'kitchen1', displayName: 'Kitchen One',
+      locationId: 17, role: 'KITCHEN'
+    });
+  });
+
+  it('rejects partial location and role selection with a clear validation message', () => {
+    component.newStaff = {
+      username: 'waiter.one', password: 'waiter1', displayName: 'Waiter One',
+      locationId: 17
+    };
+
+    component.createStaff();
+
+    expect(staffService.create).not.toHaveBeenCalled();
+    expect(component.errorMessage).toContain('hem lokasyon hem rol');
+  });
+
 });

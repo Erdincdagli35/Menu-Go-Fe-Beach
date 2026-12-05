@@ -36,10 +36,35 @@
     <div class="section-heading"><h2 id="create-title">Yeni Personel</h2><button type="button" class="text-button" (click)="formVisible = false">Kapat</button></div>
     <form (ngSubmit)="createStaff()" #staffForm="ngForm">
       <div class="form-grid">
-        <div class="field"><label for="staffUsername">Kullanıcı adı</label><input id="staffUsername" class="control" name="username" [(ngModel)]="newStaff.username" autocomplete="off" minlength="3" maxlength="80" required /></div>
-        <div class="field"><label for="staffDisplayName">Görünen ad</label><input id="staffDisplayName" class="control" name="displayName" [(ngModel)]="newStaff.displayName" maxlength="120" required /></div>
-        <div class="field"><label for="staffPassword">İlk şifre</label><input id="staffPassword" class="control" type="password" name="password" [(ngModel)]="newStaff.password" minlength="12" autocomplete="new-password" required /><small>En az 12 karakter. Şifre personel oluşturulduktan sonra tekrar gösterilmez.</small></div>
-        <p class="hint">Bu aşamada yalnızca hesap oluşturulur. Personel, lokasyon ve rol ataması yapılana kadar giriş yapamaz.</p>
+        <div class="field">
+          <label for="staffUsername">Kullanıcı adı</label>
+          <input id="staffUsername" class="control" name="username" [(ngModel)]="newStaff.username" autocomplete="off" minlength="3" maxlength="80" required />
+          <small>3–80 karakter; harf, rakam, nokta, alt çizgi ve tire kullanın.</small>
+        </div>
+        <div class="field">
+          <label for="staffDisplayName">Görünen ad</label>
+          <input id="staffDisplayName" class="control" name="displayName" [(ngModel)]="newStaff.displayName" maxlength="120" required />
+        </div>
+        <div class="field">
+          <label for="staffPassword">İlk şifre</label>
+          <input id="staffPassword" class="control" type="password" name="password" [(ngModel)]="newStaff.password" minlength="6" maxlength="72" autocomplete="new-password" required />
+          <small>En az 6 karakter. Şifre güvenli biçimde hash'lenir ve oluşturulduktan sonra tekrar gösterilmez.</small>
+        </div>
+        <div class="field">
+          <label for="staffCreateLocation">Lokasyon (isteğe bağlı)</label>
+          <select id="staffCreateLocation" class="control" name="createLocation" [(ngModel)]="newStaff.locationId" [disabled]="locationsLoading">
+            <option [ngValue]="undefined">Şimdilik atama yapma</option>
+            <option *ngFor="let location of locations" [ngValue]="location.id">{{ location.displayName }} · #{{ location.id }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="staffCreateRole">Rol (isteğe bağlı)</label>
+          <select id="staffCreateRole" class="control" name="createRole" [(ngModel)]="newStaff.role">
+            <option [ngValue]="undefined">Şimdilik atama yapma</option>
+            <option *ngFor="let role of roles" [ngValue]="role">{{ role }}</option>
+          </select>
+        </div>
+        <p class="hint">Lokasyon ve rolü birlikte seçerseniz personel doğrudan atanır. İkisini de boş bırakırsanız hesap atama bekleyenlere eklenir ve atama yapılana kadar giriş yapamaz.</p>
       </div>
       <div class="form-actions"><button type="submit" class="ui-btn" [disabled]="saving || staffForm.invalid">{{ saving ? 'Kaydediliyor…' : 'Personeli Oluştur' }}</button></div>
     </form>
