@@ -197,7 +197,7 @@ export class AdminStaffComponent implements OnInit {
         this.successMessage = 'Lokasyon rolü güncellendi.';
       },
       error: err => {
-        this.selectedRoles[member.id] = member.role;
+        if (member.role) this.selectedRoles[member.id] = member.role;
         this.errorMessage = this.describeError(err);
       }
     });
