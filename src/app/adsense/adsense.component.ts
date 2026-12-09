@@ -1,11 +1,11 @@
-import { AfterViewInit, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 
 @Component({
   selector: 'app-adsense',
   templateUrl: './adsense.component.html',
   styleUrls: ['./adsense.component.css']
 })
-export class AdSenseComponent implements AfterViewInit, OnChanges {
+export class AdSenseComponent implements AfterViewInit, AfterViewChecked, OnChanges {
   @Input() enabled = false;
   @Input() previewMode = false;
   @Input() publisherId = '';
@@ -15,6 +15,7 @@ export class AdSenseComponent implements AfterViewInit, OnChanges {
   @ViewChild('adSlot') adSlot?: ElementRef<HTMLElement>;
 
   private static scriptPromise: Promise<void> | null = null;
+  private adInitialized = false;
   loadFailed = false;
 
   get canRenderAd(): boolean {
@@ -26,23 +27,27 @@ export class AdSenseComponent implements AfterViewInit, OnChanges {
     this.renderAdWhenAllowed();
   }
 
+  ngAfterViewChecked(): void {
+    this.renderAdWhenAllowed();
+  }
+
   ngOnChanges(_changes: SimpleChanges): void {
-    if (this.adSlot) {
-      this.renderAdWhenAllowed();
-    }
+    this.renderAdWhenAllowed();
   }
 
   private renderAdWhenAllowed(): void {
-    if (!this.canRenderAd || !this.adSlot) {
+    if (!this.canRenderAd || !this.adSlot || this.adInitialized) {
       return;
     }
 
+    this.adInitialized = true;
     this.loadAdSenseScript()
       .then(() => {
         const adsWindow = window as Window & { adsbygoogle?: unknown[] };
         (adsWindow.adsbygoogle = adsWindow.adsbygoogle || []).push({});
       })
       .catch(() => {
+        this.adInitialized = false;
         this.loadFailed = true;
       });
   }
