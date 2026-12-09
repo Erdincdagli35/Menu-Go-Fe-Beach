@@ -6,6 +6,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HttpClientModule } from '@angular/common/http';
 import { BeachMenuComponent } from './beach-menu/beach-menu.component';
+import { AdSenseComponent } from './adsense/adsense.component';
 import { LoginPageComponent } from './login-page/login-page.component';
 import { AdminProductControlComponent } from './admin-product-control/admin-product-control.component';
 import { MenuCreateComponent } from './menu-create/menu-create.component';
@@ -19,6 +20,7 @@ import { AdminStaffComponent } from './admin-staff/admin-staff.component';
   declarations: [
     AppComponent,
     BeachMenuComponent,
+    AdSenseComponent,
     LoginPageComponent,
     AdminProductControlComponent,
     MenuCreateComponent,

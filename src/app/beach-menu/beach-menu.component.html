@@ -65,6 +65,7 @@
           </div>
         </li>
       </ul>
+      <app-adsense [previewMode]="true"></app-adsense>
       <div *ngIf="selectedCategory && getItemsByCategory(selectedCategory).length === 0" class="no-items">
         {{ en ? 'There are no products in this category.' : 'Bu kategoride ürün bulunmamaktadır.' }}
       </div>
